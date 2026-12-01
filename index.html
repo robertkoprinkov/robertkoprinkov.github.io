@@ -690,16 +690,7 @@
       return;
     }
     if (cmd === "help" || cmd === "ls") {
-      print("available commands:", "dim");
-      print("  about          who I am & what I work on");
-      print("  publications   papers & preprints");
-      print("  conferences    talks & posters");
-      print("  teaching       courses I teach & taught");
-      print("  personal       hobbies");
-      print("  cv             position & education");
-      print("  theme          switch terminal light/dark (or: theme light, theme dark)");
-      print("  clear          wipe the console");
-      print("tab completes · ↑/↓ browse history", "dim");
+      print(COMMANDS.filter(c => c !== "help" && c !== "ls").join("   "));
       return;
     }
     if (panels[cmd]) {
