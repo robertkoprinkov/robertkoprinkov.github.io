@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robert Koprinkov — Math & (Aero) Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #FCFCFA;
+    --ink: #1B1F24;
+    --ink-soft: #4A5158;
+    --rule: #E3E2DC;
+    --cobalt: #1D4FD8;
+    --cobalt-soft: #EBF0FD;
+    /* Terminal: "graphite" (dark, default). See [data-term="paper"] below for the light one. */
+    --console-bg: #1C1E21;
+    --console-rule: #2E3136;
+    --phosphor: #E6E6E3;
+    --phosphor-dim: #8A8F96;
+    --console-err: #FF7B72;
+    --serif: "STIX Two Text", Georgia, serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --console-font-size: 0.95rem;
+  }
+  :root[data-term="paper"] {
+    --console-bg: #F1F0EA;
+    --console-rule: #DEDCD3;
+    --phosphor: #1D4FD8;
+    --phosphor-dim: #6B7380;
+    --console-err: #C62828;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--serif);
+    background: var(--paper);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 2.5rem;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+
+  .wordmark {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .wordmark em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+
+  nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+
+  .tab {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.45rem 0.8rem 0.35rem;
+    cursor: pointer;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] {
+    color: var(--cobalt);
+    border-bottom-color: var(--cobalt);
+  }
+  .tab:focus-visible,
+  #cmd:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Content (75%) ---------- */
+  .content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    container-type: size;
+    scroll-behavior: smooth;
+  }
+  /* Fade hint at the bottom edge while there is more to scroll */
+  .content::after {
+    content: "";
+    display: block;
+    position: sticky;
+    bottom: 0;
+    height: 2.5rem;
+    margin-top: -2.5rem;
+    background: linear-gradient(to bottom, rgba(252,252,250,0), var(--paper));
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .content.has-more::after { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .content { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+
+  .panel { display: none; max-width: 51rem; margin: 0 auto; padding: 3rem 2.5rem 4rem; }
+  .panel.active { display: block; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cobalt);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1.15;
+    margin-bottom: 1.4rem;
+    letter-spacing: -0.01em;
+  }
+  h1 .thin { font-weight: 400; font-style: italic; color: var(--ink-soft); }
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 2.2rem 0 0.8rem;
+  }
+
+  p { font-size: 1.02rem; line-height: 1.7; color: var(--ink); margin-bottom: 1rem; }
+  p.lede { font-size: 1.14rem; color: var(--ink-soft); }
+
+  a { color: var(--cobalt); text-decoration: none; border-bottom: 1px solid transparent; }
+  a:hover { border-bottom-color: var(--cobalt); }
+
+  .kbd-hint {
+    display: inline-block;
+    margin-top: 1.2rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    background: var(--cobalt-soft);
+    border-radius: 4px;
+    padding: 0.4rem 0.7rem;
+  }
+  .kbd-hint code { color: var(--cobalt); font-weight: 600; }
+
+  /* Publications */
+  .pub {
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .pub:last-child { border-bottom: none; }
+  .pub-title { font-weight: 600; font-size: 1.02rem; margin-bottom: 0.2rem; }
+  .pub-meta { font-size: 0.92rem; color: var(--ink-soft); font-style: italic; }
+  /* Publication links: always underlined so they clearly read as links */
+  .pub a {
+    color: var(--cobalt);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    border-bottom: none;
+  }
+  .pub a:hover { text-decoration-thickness: 2px; border-bottom: none; }
+
+  /* Friends' websites: underlined like the publication links */
+  a.friend {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    border-bottom: none;
+  }
+  a.friend:hover { text-decoration-thickness: 2px; border-bottom: none; }
+  .pub-venue { font-style: normal; }
+  .pub-tag {
+    font-family: var(--mono);
+    font-style: normal;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cobalt);
+    background: var(--cobalt-soft);
+    border-radius: 3px;
+    padding: 0.15rem 0.45rem;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+
+  /* Conferences */
+  .conf-list { list-style: none; }
+  .conf-list li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1.2rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  .conf-list li:last-child { border-bottom: none; }
+  .conf-date {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    padding-top: 0.25rem;
+  }
+  .conf-role { color: var(--ink-soft); font-style: italic; }
+
+  /* CV */
+  .cv-block { margin-bottom: 0.4rem; }
+  .cv-row {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1.2rem;
+    padding: 0.55rem 0;
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  .cv-when { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-soft); padding-top: 0.25rem; }
+  .cv-what strong { font-weight: 600; }
+  .cv-what span { color: var(--ink-soft); }
+  .btn-download {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--cobalt);
+    border-radius: 4px;
+    padding: 0.6rem 1rem;
+    margin-top: 1.5rem;
+    border-bottom: none;
+  }
+  .btn-download:hover { background: #1741B5; border-bottom: none; }
+
+  /* ---------- Density adapts to the content area's real height ---------- */
+  /* Comfortable → snug: kicks in when the console (or a small window) squeezes the top area.
+     Placed after the base rules so it wins the cascade at equal specificity. */
+  @container (max-height: 640px) {
+    .panel { padding: 1.9rem 2.5rem 2.8rem; }
+    h1 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); margin-bottom: 1rem; }
+    p.lede { font-size: 1.06rem; }
+    p { line-height: 1.6; margin-bottom: 0.8rem; }
+    h2 { margin: 1.5rem 0 0.5rem; }
+    .eyebrow { margin-bottom: 0.7rem; }
+    .pub { padding: 0.75rem 0; }
+    .conf-list li { padding: 0.6rem 0; }
+    .cv-row { padding: 0.4rem 0; }
+    .kbd-hint, .btn-download { margin-top: 0.9rem; }
+  }
+  /* Snug → compact: console dragged very tall */
+  @container (max-height: 420px) {
+    .panel { padding: 1.1rem 2.5rem 1.8rem; }
+    h1 { font-size: 1.35rem; margin-bottom: 0.7rem; }
+    h1 br { display: none; }
+    h1 .thin::before { content: " "; white-space: pre; }
+    p.lede { font-size: 1rem; }
+    p { font-size: 0.95rem; }
+    .eyebrow { margin-bottom: 0.45rem; }
+    .pub-title { font-size: 0.95rem; }
+  }
+
+  /* ---------- Terminal (25%) ---------- */
+  /* ---------- Resize handle ---------- */
+  .resize-handle {
+    flex: 0 0 auto;
+    height: 12px;
+    position: relative;
+    z-index: 5;
+    cursor: row-resize;
+    touch-action: none;
+    background: var(--console-bg);
+    border: none;
+    border-top: 1px solid var(--console-rule);
+    width: 100%;
+    padding: 0;
+  }
+  .resize-handle::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--console-rule);
+    transition: background 0.15s;
+  }
+  .resize-handle:hover::before,
+  .resize-handle.dragging::before { background: var(--phosphor-dim); }
+  .resize-handle:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -2px; }
+  body.resizing { user-select: none; cursor: row-resize; }
+  body.resizing .console { pointer-events: none; }
+
+  .console {
+    flex: 0 0 var(--console-h, 30vh);
+    min-height: 0;
+    background: var(--console-bg);
+    display: flex;
+    flex-direction: column;
+    font-family: var(--mono);
+    cursor: text;
+  }
+
+  .console-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 1rem;
+    border-bottom: 1px solid var(--console-rule);
+    flex: 0 0 auto;
+  }
+  .console-lights { display: flex; gap: 0.35rem; }
+  .console-lights span {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--console-rule);
+  }
+  .console-lights span:first-child { background: var(--phosphor-dim); }
+  .console-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--phosphor-dim);
+  }
+
+  .console-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0.7rem 1rem 0.5rem;
+    font-family: var(--mono);
+    font-size: var(--console-font-size);
+    line-height: 1.55;
+    color: var(--phosphor);
+  }
+  .console-scroll::-webkit-scrollbar { width: 6px; }
+  .console-scroll::-webkit-scrollbar-thumb { background: var(--console-rule); border-radius: 3px; }
+
+  .line { white-space: pre-wrap; word-break: break-word; }
+  /* "- " list items: indented, with wrapped lines lining up under the text */
+  .line.item { padding-left: 4ch; text-indent: -2ch; }
+  .line.sub { padding-left: 4ch; }
+  .line a { color: var(--phosphor); text-decoration: underline; text-underline-offset: 3px; border-bottom: none; }
+  .line a:hover { text-decoration-thickness: 2px; border-bottom: none; }
+  .line .dim { color: var(--phosphor-dim); }
+  .line .err { color: var(--console-err); }
+
+  .prompt-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.35rem 1rem 0.6rem;
+    flex: 0 0 auto;
+  }
+  .ps1 { color: var(--phosphor-dim); font-family: var(--mono); font-size: var(--console-font-size); white-space: nowrap; }
+  .ps1 b { color: var(--phosphor); font-weight: 600; }
+
+  #cmd {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--phosphor);
+    font-family: var(--mono);
+    font-size: var(--console-font-size);
+    caret-color: var(--phosphor);
+  }
+  #cmd:focus { outline: none; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 640px) {
+    .topbar { padding: 0.8rem 1.2rem; }
+    .panel { padding: 2rem 1.2rem 3rem; }
+    .conf-list li, .cv-row { grid-template-columns: 1fr; gap: 0.15rem; }
+    .console-title { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wordmark">Robert Koprinkov <em>· math × aero</em></div>
+  <nav role="tablist" aria-label="Site sections">
+    <button class="tab" role="tab" aria-selected="true"  data-section="about">About me</button>
+    <button class="tab" role="tab" aria-selected="false" data-section="publications">Publications</button>
+    <button class="tab" role="tab" aria-selected="false" data-section="conferences">Conferences</button>
+    <button class="tab" role="tab" aria-selected="false" data-section="teaching">Teaching</button>
+    <button class="tab" role="tab" aria-selected="false" data-section="personal">Personal</button>
+    <button class="tab" role="tab" aria-selected="false" data-section="cv">CV</button>
+  </nav>
+</header>
+
+<main class="content" id="content">
+
+  <!-- ABOUT -->
+  <section class="panel active" id="panel-about" role="tabpanel">
+    <div class="eyebrow">About me</div>
+    <h1>SciML,<br><span class="thin">Gaussian processes and numerics.</span></h1>
+    <p class="lede">PhD at ONERA and the Toulouse Math Institute. I have had the opportunity to combine ideas from numerics, statistics and optimal transport to build more efficient surrogate models of aerodynamic solvers. This activity involves a fair amount of autodiff, GPU stuff, code optimization and the like. I will apply it to fluid-structure interaction, one day, maybe. </p>
+    <p class="lede">My goal is to apply deep mathematical ideas to formulate simple solutions to problems that are relevant to engineering. I like it when solutions are simple and effective.</p>
+    <span class="kbd-hint">Tip: try typing <code>help</code> in the console below ↓</span>
+  </section>
+
+  <!-- PUBLICATIONS -->
+  <section class="panel" id="panel-publications" role="tabpanel">
+    <div class="eyebrow">Publications</div>
+    <h1>Selected publications</h1>
+
+    <div class="pub">
+      <div class="pub-title"><a href="https://arxiv.org/abs/2611.24857" target="_blank" rel="noopener">Non-intrusive modal decomposition of transport-dominated data</a></div>
+      <div class="pub-meta">R. Koprinkov, S. Dubreuil, F. Bachoc, N. Bartoli · <span class="pub-venue"><a href="https://arxiv.org/abs/2611.24857" target="_blank" rel="noopener">arXiv:2611.24857</a></span>, 2026 <span class="pub-tag">Preprint</span></div>
+    </div>
+  </section>
+
+  <!-- CONFERENCES -->
+  <section class="panel" id="panel-conferences" role="tabpanel">
+    <div class="eyebrow">Conferences</div>
+    <h1>Talks &amp; meetings</h1>
+    <ul class="conf-list">
+      <li>
+        <span class="conf-date">2026 · JUN</span>
+        <span><strong>NUMRAD 2026 summer school</strong> Lausanne, Switzerland - <span class="conf-role">poster</span></span>
+      </li>
+      <li>
+        <span class="conf-date">2025 · JUN</span>
+        <span><strong>IMT Statistics Student Seminar</strong> Toulouse, France - <span class="conf-role">poster</span></span>
+      </li>
+      <li>
+        <span class="conf-date">2025 · JUN</span>
+        <span><strong>4th International Workshop on Multidisciplinary Design Optimization</strong> Toulouse, France - <span class="conf-role">poster</span></span>
+      </li>
+      <li>
+        <span class="conf-date">2025 · MAY</span>
+        <span><strong>COUPLED PROBLEMS 2025</strong> Villasimius, Sardinia, Italy - <span class="conf-role">talk: Structured Gaussian process regression</span></span>
+      </li>
+      <li>
+        <span class="conf-date">2025 · MAR</span>
+        <span><strong>IMT Statistics Student Seminar</strong> Toulouse, France - <span class="conf-role">talk</span></span>
+      </li>
+      <li>
+        <span class="conf-date">2024 · DEC</span>
+        <span><strong>IMT PDE Student Seminar</strong> Toulouse, France - <span class="conf-role">talk</span></span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- TEACHING -->
+  <section class="panel" id="panel-teaching" role="tabpanel">
+    <div class="eyebrow">Teaching</div>
+    <h1>Courses &amp; mentoring</h1>
+    <p class="lede">For the last 3 years I have been teaching scientific computing to undegraduate students as part of the Armenian Society of Fellows' maths honours courses program. When I was a student, I TAed for several courses at Radboud University.</p>
+
+    <h2>Current courses</h2>
+    <div class="cv-block">
+      <div class="cv-row"><span class="cv-when">2026</span><span class="cv-what"><strong>Lecturer</strong>, Armenian Society of Fellows <span>· Applied Scientific Computing</span></span></div>
+      <div class="cv-row"><span class="cv-when">2025</span><span class="cv-what"><strong>Lecturer</strong>, Armenian Society of Fellows <span>· Scientific Computing</span></span></div>
+      <div class="cv-row"><span class="cv-when">2018-2021</span><span class="cv-what"><strong>TA</strong>, Radboud University, Nijmegen <span>· (Intro to cyber)security, Probability theory</span></span></div>
+    </div>
+
+  </section>
+
+  <!-- PERSONAL -->
+  <section class="panel" id="panel-personal" role="tabpanel">
+    <div class="eyebrow">Personal</div>
+    <h1>A list of my hobbies</h1>
+    <p><strong>Reading.</strong> Seeking wisdom. In vain. </p>
+    <p><strong>Hiking.</strong> Touching grass in general.</p>
+    <p><strong>Learning a language.</strong> My newest hobby is to learn. </p>
+    <p><strong>More work.</strong> At any given moment, I have a few technical side-projects going. I am currently learning about traffic simulation and about FPGAs (former unrelated to the latter). </p>
+    <p><strong>Meeting my many friends.</strong> Visit their websites:
+      <span class="web-only"><a class="friend" href="https://www.math.univ-toulouse.fr/~malleyss/" target="_blank" rel="noopener">Mathis Alleysson</a>.</span>
+    </p>
+  </section>
+
+  <!-- CV -->
+  <section class="panel" id="panel-cv" role="tabpanel">
+    <div class="eyebrow">Curriculum vitae</div>
+    <h1>CV at a glance</h1>
+
+    <h2>Positions</h2>
+    <div class="cv-block">
+      <div class="cv-row"><span class="cv-when">2024 – 27</span><span class="cv-what"><strong>PhD</strong>, ONERA / Institut de Mathématiques de Toulouse <span>· MultiDisciplinary Analysis solved by adaptive disciplinary Gaussian processes</span></span></div>
+    </div>
+
+    <h2>Education</h2>
+    <div class="cv-block">
+      <div class="cv-row"><span class="cv-when">2021 – 24</span><span class="cv-what"><strong>MSc, Computational Science and Engineering</strong>, TU Munich <span>· average 1.3, cum laude</span></span></div>
+      <div class="cv-row"><span class="cv-when">2018 – 21</span><span class="cv-what"><strong>BSc, Mathematics</strong>, Radboud University, Nijmegen <span>· average 8.1/10, cum laude</span></span></div>
+      <div class="cv-row"><span class="cv-when">2018 – 21</span><span class="cv-what"><strong>BSc, Computer Science</strong>, Radboud University, Nijmegen <span>· average 8.4/10, cum laude</span></span></div>
+      <div class="cv-row"><span class="cv-when">2018 – 21</span><span class="cv-what"><strong>Honours Program</strong>, Radboud University, Nijmegen</span></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- RESIZE HANDLE -->
+<button class="resize-handle" id="resizeHandle"
+        aria-label="Resize console. Drag, or use arrow keys. Double-click to reset."
+        title="Drag to resize · double-click to reset"></button>
+
+<!-- TERMINAL -->
+<div class="console" id="console" aria-label="Interactive site console">
+  <div class="console-head">
+    <div class="console-lights"><span></span><span></span><span></span></div>
+    <div class="console-title">terminal — robert-et.al</div>
+  </div>
+  <div class="console-scroll" id="consoleScroll" role="log" aria-live="polite"></div>
+  <div class="prompt-row">
+    <span class="ps1"><b>guest</b>@robert-et.al<span>:~$</span></span>
+    <input id="cmd" type="text" autocomplete="off" spellcheck="false" aria-label="Console command input" />
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Tabs ---------- */
+  const tabs = Array.from(document.querySelectorAll(".tab"));
+  const panels = {
+    about: document.getElementById("panel-about"),
+    publications: document.getElementById("panel-publications"),
+    conferences: document.getElementById("panel-conferences"),
+    teaching: document.getElementById("panel-teaching"),
+    personal: document.getElementById("panel-personal"),
+    cv: document.getElementById("panel-cv"),
+  };
+  const contentEl = document.getElementById("content");
+
+  function showSection(name) {
+    if (!panels[name]) return false;
+    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.section === name)));
+    Object.entries(panels).forEach(([key, el]) => el.classList.toggle("active", key === name));
+    contentEl.scrollTop = 0;
+    requestAnimationFrame(() => {
+      const more = contentEl.scrollTop + contentEl.clientHeight < contentEl.scrollHeight - 4;
+      contentEl.classList.toggle("has-more", more);
+    });
+    return true;
+  }
+
+  tabs.forEach(t => t.addEventListener("click", () => showSection(t.dataset.section)));
+
+  /* ---------- Terminal ---------- */
+  const scroll = document.getElementById("consoleScroll");
+  const input = document.getElementById("cmd");
+  const consoleEl = document.getElementById("console");
+
+  const COMMANDS = ["about", "publications", "conferences", "teaching", "personal", "cv", "help", "ls", "theme", "clear"];
+
+  /* Terminal theme: graphite (dark, default) or paper (light), remembered between visits */
+  const TERM_THEMES = { dark: "graphite", light: "paper" };
+  function setTermTheme(mode) {
+    if (mode === "light") document.documentElement.dataset.term = "paper";
+    else delete document.documentElement.dataset.term;
+    try { localStorage.setItem("term-theme", mode); } catch (e) {}
+  }
+  const currentTermTheme = () => document.documentElement.dataset.term === "paper" ? "light" : "dark";
+  try { if (localStorage.getItem("term-theme") === "light") setTermTheme("light"); } catch (e) {}
+
+  /* Console output is read straight from each panel's HTML,
+     so editing a section above automatically updates its command. */
+  function textOf(el) {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll("br").forEach(br => br.replaceWith(" "));
+    copy.querySelectorAll(".web-only").forEach(n => n.remove());   // shown on the page, not in the console
+    return copy.textContent.replace(/\s+/g, " ").trim();
+  }
+  const pad = (s, n) => s + " ".repeat(Math.max(1, n - s.length));
+
+  function sectionLines(name) {
+    const lines = [{ text: `── ${name} ${"─".repeat(Math.max(3, 36 - name.length))}`, cls: "dim" }];
+    panels[name].querySelectorAll("h1, h2, p, .pub, .conf-list li, .cv-row").forEach(el => {
+      if (el.matches("h1")) {
+        lines.push({ text: textOf(el) });
+      } else if (el.matches("h2")) {
+        lines.push({ text: "" }, { text: `# ${textOf(el)}`, cls: "dim" });
+      } else if (el.matches("p")) {
+        // Paragraphs that open with a bold label (e.g. the hobbies) become "- " list items
+        const lead = el.firstElementChild;
+        const isItem = lead && lead.matches("strong") && el.textContent.trim().startsWith(lead.textContent.trim());
+        lines.push(isItem ? { text: `- ${textOf(el)}`, item: true } : { text: textOf(el) });
+        // Friends' websites: one clickable line each, under the hobby
+        el.querySelectorAll("a.friend").forEach(a => {
+          const url = a.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+          lines.push({ link: { name: textOf(a), href: a.href, url } });
+        });
+      } else if (el.matches(".pub")) {
+        const title = el.querySelector(".pub-title");
+        const meta = el.querySelector(".pub-meta");
+        lines.push({ text: `• ${title ? textOf(title) : textOf(el)}` });
+        if (meta) lines.push({ text: `  ${textOf(meta)}`, cls: "dim" });
+      } else {
+        // conference entries and CV/teaching rows: date column + description
+        const when = el.querySelector(".conf-date, .cv-when");
+        const what = when ? when.nextElementSibling : el;
+        lines.push({ text: `${pad(when ? textOf(when) : "", 12)}${textOf(what)}` });
+      }
+    });
+    lines.push({ text: "→ section loaded above.", cls: "dim" });
+    return lines;
+  }
+
+  function printLink({ name, href, url }) {
+    const div = document.createElement("div");
+    div.className = "line sub";
+    const a = document.createElement("a");
+    a.href = href; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = name;
+    const dim = document.createElement("span");
+    dim.className = "dim";
+    dim.textContent = `  ${url}`;
+    div.append("↳ ", a, dim);
+    scroll.appendChild(div);
+    scroll.scrollTop = scroll.scrollHeight;
+  }
+
+  function print(text, cls, item) {
+    const div = document.createElement("div");
+    div.className = item ? "line item" : "line";
+    if (cls) {
+      const span = document.createElement("span");
+      span.className = cls;
+      span.textContent = text;
+      div.appendChild(span);
+    } else {
+      div.textContent = text;
+    }
+    scroll.appendChild(div);
+    scroll.scrollTop = scroll.scrollHeight;
+  }
+
+  function printEcho(cmdText) {
+    const div = document.createElement("div");
+    div.className = "line";
+    const ps = document.createElement("span");
+    ps.className = "dim";
+    ps.textContent = "guest@robert-et.al:~$ ";
+    div.appendChild(ps);
+    div.appendChild(document.createTextNode(cmdText));
+    scroll.appendChild(div);
+    scroll.scrollTop = scroll.scrollHeight;
+  }
+
+  function run(raw) {
+    const cmd = raw.trim().toLowerCase();
+    printEcho(raw);
+    if (cmd === "") return;
+
+    if (cmd === "theme" || cmd.startsWith("theme ")) {
+      const arg = cmd.slice(5).trim();
+      if (arg === "") {
+        setTermTheme(currentTermTheme() === "dark" ? "light" : "dark");
+      } else if (TERM_THEMES[arg]) {
+        setTermTheme(arg);
+      } else {
+        print(`usage: theme [light|dark]`, "err");
+        return;
+      }
+      print(`terminal theme: ${currentTermTheme()} (${TERM_THEMES[currentTermTheme()]})`, "dim");
+      return;
+    }
+    if (cmd === "clear") {
+      scroll.innerHTML = "";
+      return;
+    }
+    if (cmd === "help" || cmd === "ls") {
+      print("available commands:", "dim");
+      print("  about          who I am & what I work on");
+      print("  publications   papers & preprints");
+      print("  conferences    talks & posters");
+      print("  teaching       courses I teach & taught");
+      print("  personal       hobbies");
+      print("  cv             position & education");
+      print("  theme          switch terminal light/dark (or: theme light, theme dark)");
+      print("  clear          wipe the console");
+      print("tab completes · ↑/↓ browse history", "dim");
+      return;
+    }
+    if (panels[cmd]) {
+      showSection(cmd);
+      sectionLines(cmd).forEach(l => l.link ? printLink(l.link) : print(l.text, l.cls, l.item));
+      return;
+    }
+    print(`command not found: ${cmd}`, "err");
+    const suggestion = COMMANDS.find(c => c.startsWith(cmd[0] || ""));
+    print(`type 'help' for the list${suggestion ? ` — did you mean '${suggestion}'?` : ""}`, "dim");
+  }
+
+  /* ---------- History + tab completion ---------- */
+  const history = [];
+  let histIdx = -1;      // -1 = live line
+  let liveDraft = "";
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const value = input.value;
+      if (value.trim() !== "") {
+        history.push(value);
+      }
+      histIdx = -1;
+      liveDraft = "";
+      input.value = "";
+      run(value);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (history.length === 0) return;
+      if (histIdx === -1) {
+        liveDraft = input.value;
+        histIdx = history.length - 1;
+      } else if (histIdx > 0) {
+        histIdx--;
+      }
+      input.value = history[histIdx];
+      requestAnimationFrame(() => input.setSelectionRange(input.value.length, input.value.length));
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (histIdx === -1) return;
+      if (histIdx < history.length - 1) {
+        histIdx++;
+        input.value = history[histIdx];
+      } else {
+        histIdx = -1;
+        input.value = liveDraft;
+      }
+      requestAnimationFrame(() => input.setSelectionRange(input.value.length, input.value.length));
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      const partial = input.value.trim().toLowerCase();
+      if (partial === "") return;
+      const matches = COMMANDS.filter(c => c.startsWith(partial));
+      if (matches.length === 1) {
+        input.value = matches[0];
+      } else if (matches.length > 1) {
+        printEcho(input.value);
+        print(matches.join("   "), "dim");
+      }
+    }
+  });
+
+  /* Click anywhere in console focuses the input (unless selecting text) */
+  consoleEl.addEventListener("mouseup", () => {
+    const sel = window.getSelection();
+    if (!sel || sel.toString() === "") input.focus();
+  });
+
+  /* ---------- Resizable console ---------- */
+  const handle = document.getElementById("resizeHandle");
+  const root = document.documentElement;
+  const MIN_H = 90;                                   // always keep prompt + a line visible
+  const maxH = () => Math.round(window.innerHeight * 0.8);
+  const setConsoleHeight = (px) => {
+    const clamped = Math.min(maxH(), Math.max(MIN_H, Math.round(px)));
+    root.style.setProperty("--console-h", clamped + "px");
+  };
+
+  let dragStartY = 0;
+  let dragStartH = 0;
+
+  handle.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    dragStartY = e.clientY;
+    dragStartH = consoleEl.getBoundingClientRect().height;
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add("dragging");
+    document.body.classList.add("resizing");
+  });
+
+  handle.addEventListener("pointermove", (e) => {
+    if (!handle.classList.contains("dragging")) return;
+    setConsoleHeight(dragStartH + (dragStartY - e.clientY));  // dragging up grows the console
+  });
+
+  const endDrag = (e) => {
+    if (!handle.classList.contains("dragging")) return;
+    handle.classList.remove("dragging");
+    document.body.classList.remove("resizing");
+    if (e.pointerId !== undefined && handle.hasPointerCapture(e.pointerId)) {
+      handle.releasePointerCapture(e.pointerId);
+    }
+    scroll.scrollTop = scroll.scrollHeight;
+  };
+  handle.addEventListener("pointerup", endDrag);
+  handle.addEventListener("pointercancel", endDrag);
+
+  handle.addEventListener("dblclick", () => {
+    root.style.removeProperty("--console-h");         // back to the default 1/3 split
+    scroll.scrollTop = scroll.scrollHeight;
+  });
+
+  handle.addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 60 : 20;
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const h = consoleEl.getBoundingClientRect().height;
+      setConsoleHeight(h + (e.key === "ArrowUp" ? step : -step));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      root.style.removeProperty("--console-h");
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    const h = consoleEl.getBoundingClientRect().height;
+    if (h > maxH()) setConsoleHeight(h);              // re-clamp if the window shrank
+  });
+
+  /* ---------- Overflow hint ---------- */
+  function updateOverflowHint() {
+    const more = contentEl.scrollTop + contentEl.clientHeight < contentEl.scrollHeight - 4;
+    contentEl.classList.toggle("has-more", more);
+  }
+  contentEl.addEventListener("scroll", updateOverflowHint, { passive: true });
+  new ResizeObserver(updateOverflowHint).observe(contentEl);
+
+  /* ---------- Boot ---------- */
+  /* Greet like an ssh login: "Last login" is the visitor's previous visit (or now, on a first visit) */
+  function sshDate(d) {
+    const day = d.toLocaleString("en-US", { weekday: "short" });
+    const mon = d.toLocaleString("en-US", { month: "short" });
+    const t = d.toTimeString().slice(0, 8);
+    return `${day} ${mon} ${String(d.getDate()).padStart(2, " ")} ${t} ${d.getFullYear()}`;
+  }
+  let lastLogin = new Date();
+  try {
+    const prev = Number(localStorage.getItem("last-login"));
+    if (prev) lastLogin = new Date(prev);
+    localStorage.setItem("last-login", String(Date.now()));
+  } catch (e) {}
+  print(`Last login: ${sshDate(lastLogin)} from 127.0.0.1`, "dim");
+  print("type 'help' (or 'ls') to list commands.", "dim");
+  input.focus();
+})();
+</script>
+
+</body>
+</html>
