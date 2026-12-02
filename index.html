@@ -231,6 +231,7 @@
     padding-top: 0.25rem;
   }
   .conf-role { color: var(--ink-soft); font-style: italic; }
+  .conf-title { display: block; color: var(--ink-soft); font-style: italic; }
 
   /* CV */
   .cv-block { margin-bottom: 0.4rem; }
@@ -368,6 +369,7 @@
   /* "- " list items: indented, with wrapped lines lining up under the text */
   .line.item { padding-left: 4ch; text-indent: -2ch; }
   .line.sub { padding-left: 4ch; }
+  .line.title { padding-left: 12ch; }   /* talk/poster titles, under the event */
   .line a { color: var(--phosphor); text-decoration: underline; text-underline-offset: 3px; border-bottom: none; }
   .line a:hover { text-decoration-thickness: 2px; border-bottom: none; }
   .line .dim { color: var(--phosphor-dim); }
@@ -446,27 +448,27 @@
     <ul class="conf-list">
       <li>
         <span class="conf-date">2026 · JUN</span>
-        <span><strong>NUMRAD 2026 summer school</strong> Lausanne, Switzerland - <span class="conf-role">poster</span></span>
+        <span><strong>NUMRAD 2026 summer school</strong> Lausanne, Switzerland · <span class="conf-role">poster</span><span class="conf-title">Optimizing with the Wasserstein distance for non-intrusive modal decomposition and interpolation of transport-dominated data</span></span>
       </li>
       <li>
         <span class="conf-date">2025 · JUN</span>
-        <span><strong>IMT Statistics Student Seminar</strong> Toulouse, France - <span class="conf-role">poster</span></span>
+        <span><strong>IMT Statistics Student Seminar</strong> Toulouse, France · <span class="conf-role">poster</span></span>
       </li>
       <li>
         <span class="conf-date">2025 · JUN</span>
-        <span><strong>4th International Workshop on Multidisciplinary Design Optimization</strong> Toulouse, France - <span class="conf-role">poster</span></span>
+        <span><strong>4th International Workshop on Multidisciplinary Design Optimization</strong> Toulouse, France · <span class="conf-role">poster</span><span class="conf-title">An Analysis of Gaussian Process Regression for Multiphysics Problems</span></span>
       </li>
       <li>
         <span class="conf-date">2025 · MAY</span>
-        <span><strong>COUPLED PROBLEMS 2025</strong> Villasimius, Sardinia, Italy - <span class="conf-role">talk: Structured Gaussian process regression</span></span>
+        <span><strong>COUPLED PROBLEMS 2025</strong> Villasimius, Sardinia, Italy · <span class="conf-role">talk</span><span class="conf-title">Structured Gaussian Process Regression</span></span>
       </li>
       <li>
         <span class="conf-date">2025 · MAR</span>
-        <span><strong>IMT Statistics Student Seminar</strong> Toulouse, France - <span class="conf-role">talk</span></span>
+        <span><strong>IMT Statistics Student Seminar</strong> Toulouse, France · <span class="conf-role">talk</span><span class="conf-title">Toward Physics-Constrained Gaussian Process Regression</span></span>
       </li>
       <li>
         <span class="conf-date">2024 · DEC</span>
-        <span><strong>IMT PDE Student Seminar</strong> Toulouse, France - <span class="conf-role">talk</span></span>
+        <span><strong>IMT PDE Student Seminar</strong> Toulouse, France · <span class="conf-role">talk</span><span class="conf-title">Aeroelastic Analysis of a Camber Morphing Airfoil (MSc thesis)</span></span>
       </li>
     </ul>
   </section>
@@ -620,8 +622,11 @@
       } else {
         // conference entries and CV/teaching rows: date column + description
         const when = el.querySelector(".conf-date, .cv-when");
-        const what = when ? when.nextElementSibling : el;
+        const what = (when ? when.nextElementSibling : el).cloneNode(true);
+        const title = what.querySelector(".conf-title");
+        if (title) title.remove();
         lines.push({ text: `${pad(when ? textOf(when) : "", 12)}${textOf(what)}` });
+        if (title) lines.push({ text: textOf(title), cls: "dim", item: "title" });
       }
     });
     lines.push({ text: "→ section loaded above.", cls: "dim" });
@@ -644,7 +649,7 @@
 
   function print(text, cls, item) {
     const div = document.createElement("div");
-    div.className = item ? "line item" : "line";
+    div.className = item ? `line ${item === true ? "item" : item}` : "line";
     if (cls) {
       const span = document.createElement("span");
       span.className = cls;
