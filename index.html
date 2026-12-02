@@ -23,6 +23,7 @@
     --phosphor: #E6E6E3;
     --phosphor-dim: #8A8F96;
     --console-err: #FF7B72;
+    --t-red: #FF6B6B; --t-green: #4ADE80; --t-purple: #C792EA; --t-orange: #FFA657; --t-guide: #5C626B;
     --serif: "STIX Two Text", Georgia, serif;
     --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --console-font-size: 0.95rem;
@@ -33,6 +34,7 @@
     --phosphor: #1D4FD8;
     --phosphor-dim: #6B7380;
     --console-err: #C62828;
+    --t-red: #A80000; --t-green: #0A7F0A; --t-purple: #800080; --t-orange: #D35400; --t-guide: #B4B2AA;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -212,6 +214,71 @@
     vertical-align: middle;
   }
 
+  /* POD vs shifted POD figure */
+  .viz { margin: 1.6rem 0 0; }
+  .viz-title { font-weight: 600; font-size: 1.02rem; margin-bottom: 0.6rem; }
+  .viz-canvas { width: 100%; height: 260px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+  .viz-canvas canvas { display: block; width: 100%; height: 100%; }
+  .viz-legend, .viz-controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.4rem;
+    font-family: var(--mono); font-size: 0.74rem; color: var(--ink-soft); margin-top: 0.7rem;
+  }
+  .viz-legend b { color: var(--ink); }
+  .viz-legend em { font-style: normal; color: var(--ink-soft); opacity: 0.8; }
+  .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 0.45rem; }
+  .sw-ref { border-color: #A80000; }
+  .sw-snap { border-color: #0A7F0A; }
+  .sw-pod { border-color: var(--cobalt); border-top-style: dashed; }
+  .viz sub { font-size: 0.72em; }
+  .viz-legend #spodVals { color: var(--ink); }
+  .viz:not(.pod-on) .pod-only { display: none; }
+  #rkhsViz .viz-canvas-2 { margin-top: 0.6rem; height: 200px; }
+  /* Text section between figures */
+  .viz-section { margin: 2.4rem 0 0.4rem; }
+  .viz-section-title { font-size: 1.12rem; font-weight: 600; line-height: 1.35; margin-bottom: 0.7rem; }
+  .viz-text { font-size: 1rem; line-height: 1.7; margin-bottom: 0.8rem; }
+  .viz-text sub, .viz-eq sub { font-size: 0.72em; }
+  .viz-eq {
+    font-size: 1.2rem; margin: 1rem 0 1.2rem; padding: 0.7rem 0.5rem;
+    background: var(--cobalt-soft); border-radius: 6px; overflow-x: auto;
+  }
+  .viz-eq math { font-family: "STIX Two Math", "STIX Two Text", "Latin Modern Math", "Cambria Math", math, serif; }
+  @media (max-width: 640px) { .viz-eq { font-size: 0.95rem; } }
+  .viz-eq { position: relative; }
+  .eq-tag {
+    position: absolute; top: 0.45rem; left: 0.6rem;
+    font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cobalt);
+  }
+  a.cite { font-size: 0.85em; white-space: nowrap; }
+  .refs { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  .refs-title { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 0.6rem; }
+  .refs ol { padding-left: 1.6rem; font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); }
+  .refs li { margin-bottom: 0.45rem; padding-left: 0.2rem; }
+  .refs li::marker { content: "[" counter(list-item) "]  "; font-family: var(--mono); font-size: 0.8em; }
+  .refs li.flash { background: var(--cobalt-soft); border-radius: 4px; transition: background 0.6s; }
+  #w2Viz .viz-canvas { height: 200px; }
+  #w2Viz .viz-canvas-2 { margin-top: 0.6rem; height: 190px; }
+  .sw-cand { border-color: #0A7F0A; }
+  .sw-l2 { border-color: #F26B00; border-top-width: 8px; opacity: 0.55; }
+  .sw-w2 { border-color: #800080; }
+  .viz sup { font-size: 0.72em; }
+  .viz-legend b { font-weight: 600; }
+  #rkhsViz .viz-canvas:first-of-type { height: 200px; }
+  .sw-data { border-color: #C9CDD2; border-top-width: 6px; }
+  .sw-m1 { border-color: #A80000; }
+  .sw-m2 { border-color: var(--cobalt); }
+  .sw-rec { border-color: var(--ink); border-top-style: dashed; border-top-width: 2px; }
+  .rkhs-pen span { padding: 0.1rem 0.45rem; border-radius: 3px; }
+  .rkhs-pen span.sel { background: var(--cobalt-soft); color: var(--cobalt); font-weight: 600; }
+  .viz-controls input[type=radio], .viz-controls input[type=checkbox] { accent-color: var(--cobalt); }
+  .viz-controls label { display: flex; align-items: center; gap: 0.5rem; }
+  .viz-controls input[type=range] { width: 9rem; accent-color: var(--cobalt); }
+  .viz-controls button {
+    font-family: var(--mono); font-size: 0.75rem; width: 2.2rem; height: 1.8rem; cursor: pointer;
+    color: var(--cobalt); background: var(--cobalt-soft); border: 1px solid var(--cobalt); border-radius: 4px;
+  }
+  .viz figcaption { font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); margin-top: 0.8rem; }
+
   /* Conferences */
   .conf-list { list-style: none; }
   .conf-list li {
@@ -322,6 +389,25 @@
   body.resizing { user-select: none; cursor: row-resize; }
   body.resizing .console { pointer-events: none; }
 
+  /* Folded terminal: console and handle hidden, a small tab at the bottom brings it back */
+  .console-fold {
+    margin-left: auto; background: none; border: none; cursor: pointer;
+    font-family: var(--mono); font-size: 0.9rem; line-height: 1; padding: 0.15rem 0.35rem; border-radius: 3px;
+    color: var(--phosphor-dim);
+  }
+  .console-fold:hover { color: var(--phosphor); background: var(--console-rule); }
+  .console-fold:focus-visible, .term-reopen:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+  .term-reopen {
+    display: none; position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 10;
+    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; cursor: pointer;
+    color: var(--phosphor); background: var(--console-bg);
+    border: 1px solid var(--console-rule); border-bottom: none; border-radius: 6px 6px 0 0;
+    padding: 0.35rem 0.9rem 0.3rem;
+  }
+  .term-reopen:hover { color: var(--phosphor); filter: brightness(1.15); }
+  body.term-folded .console, body.term-folded .resize-handle { display: none; }
+  body.term-folded .term-reopen { display: block; }
+
   .console {
     flex: 0 0 var(--console-h, 30vh);
     min-height: 0;
@@ -374,6 +460,10 @@
   .line a:hover { text-decoration-thickness: 2px; border-bottom: none; }
   .line .dim { color: var(--phosphor-dim); }
   .line .err { color: var(--console-err); }
+  /* "spod" text plot */
+  .line.plot { white-space: pre; line-height: 1.12; word-break: normal; }
+  .t-red { color: var(--t-red); } .t-green { color: var(--t-green); } .t-purple { color: var(--t-purple); }
+  .t-orange { color: var(--t-orange); } .t-guide { color: var(--t-guide); }
 
   .prompt-row {
     display: flex;
@@ -439,6 +529,166 @@
       <div class="pub-title"><a href="https://arxiv.org/abs/2611.24857" target="_blank" rel="noopener">Non-intrusive modal decomposition of transport-dominated data</a></div>
       <div class="pub-meta">R. Koprinkov, S. Dubreuil, F. Bachoc, N. Bartoli · <span class="pub-venue"><a href="https://arxiv.org/abs/2611.24857" target="_blank" rel="noopener">arXiv:2611.24857</a></span>, 2026 <span class="pub-tag">Preprint</span></div>
     </div>
+
+    <!-- Interactive figure: one shifted + rescaled mode, optional POD comparison (not picked up by the console) -->
+    <figure class="viz" id="spodViz">
+      <div class="viz-title">Shifted POD <a class="cite" href="#ref-2" data-ref="ref-2">[2]</a>: modes that move and rescale</div>
+      <div class="viz-canvas"><canvas id="spodCanvas" aria-label="A reference mode phi_0 shifted by gamma_0(z) and scaled by alpha_0(z), optionally compared with a POD reconstruction"></canvas></div>
+      <div class="viz-legend">
+        <span><i class="sw sw-ref"></i>reference mode φ<sub>0</sub></span>
+        <span><i class="sw sw-snap"></i>snapshot U(z) = α<sub>0</sub>(z)·C<sub>γ<sub>0</sub>(z)</sub>(φ<sub>0</sub>)</span>
+        <span id="spodVals"></span>
+      </div>
+      <div class="viz-controls">
+        <button type="button" id="spodPlay" aria-label="Play or pause">❚❚</button>
+        <label>z <input type="range" id="spodT" min="0" max="1000" value="0"></label>
+        <label><input type="checkbox" id="spodPodOn"> compare with POD</label>
+        <label class="pod-only">modes <input type="range" id="spodModes" min="1" max="15" value="3"> <b id="spodK">3</b></label>
+        <span class="pod-only"><i class="sw sw-pod"></i>POD <em id="spodErrPod"></em></span>
+      </div>
+      <figcaption>
+        Shifted POD (despite being called "Shifted POD", it is not limited to modeling shifts: it can model any coordinate transformation) writes each snapshot as a sum of modes that can <em>move</em> and <em>rescale</em>:
+        U(z) ≈ Σ<sub>i</sub> α<sub>i</sub>(z) C<sub>γ<sub>i</sub>(z)</sub>(φ<sub>i</sub>).
+        Here a single mode φ<sub>0</sub>, shifted by γ<sub>0</sub>(z) and scaled by α<sub>0</sub>(z), describes the data exactly.
+        Turn on the POD comparison to see how many modes that stay fixed in space standard POD needs for the same data.
+      </figcaption>
+    </figure>
+
+    <!-- Text section: the reconstruction-error problem that determines the shifted POD (not picked up by the console) -->
+    <div class="viz-section" id="spodFit">
+      <div class="viz-section-title">Calculating the shifted POD: determining the coordinate transformation from data</div>
+      <div class="viz-text">
+        In practice the modes φ<sub>i</sub>, shifts γ<sub>i</sub> and amplitudes α<sub>i</sub> aren't known.
+        All we have are <i>n</i> snapshots U<sub>1</sub>, …, U<sub><i>n</i></sub> from the solver, at parameters z<sub>1</sub>, …, z<sub><i>n</i></sub>.
+        POD picks <i>m</i> modes φ<sub>i</sub>, which are fixed in space, together with their coefficients α<sub>i</sub>(z<sub>j</sub>) by minimizing the reconstruction error of the snapshots <a class="cite" href="#ref-1" data-ref="ref-1">[1]</a>:
+      </div>
+      <div class="viz-eq">
+        <math display="block" aria-label="POD: minimize over phi_i, alpha_i(z_j) the sum over j from 1 to n of the squared norm of U_j minus the sum over i from 1 to m of alpha_i(z_j) phi_i">
+          <mrow>
+            <munder><mo movablelimits="false">min</mo>
+              <mrow><msub><mi>φ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>α</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow>
+            </munder>
+            <mspace width="0.4em"/>
+            <munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+            <msup>
+              <mrow>
+                <mo fence="true">‖</mo>
+                <msub><mi>U</mi><mi>j</mi></msub><mo>−</mo>
+                <munderover><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover>
+                <msub><mi>α</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false">)</mo>
+                <msub><mi>φ</mi><mi>i</mi></msub>
+                <mo fence="true">‖</mo>
+              </mrow>
+              <mn>2</mn>
+            </msup>
+          </mrow>
+        </math>
+        <div class="eq-tag">POD</div>
+      </div>
+      <div class="viz-text">
+        This optimization problem is solved in a single step by the SVD of the snapshot matrix.
+        We can try to generalize this equation to the Shifted POD case:
+      </div>
+      <div class="viz-eq">
+        <math display="block" aria-label="minimize over phi_i, alpha_i(z_j), gamma_i(z_j) the sum over j from 1 to n of the squared norm of U_j minus the sum over i from 1 to m of alpha_i(z_j) C_gamma_i(z_j)(phi_i)">
+          <mrow>
+            <munder><mo movablelimits="false">min</mo>
+              <mrow><msub><mi>φ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>α</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>,</mo><msub><mi>γ</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow>
+            </munder>
+            <mspace width="0.4em"/>
+            <munderover><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+            <msup>
+              <mrow>
+                <mo fence="true">‖</mo>
+                <msub><mi>U</mi><mi>j</mi></msub><mo>−</mo>
+                <munderover><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover>
+                <msub><mi>α</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false">)</mo>
+                <msub><mi>C</mi><mrow><msub><mi>γ</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></msub>
+                <mo stretchy="false">(</mo><msub><mi>φ</mi><mi>i</mi></msub><mo stretchy="false">)</mo>
+                <mo fence="true">‖</mo>
+              </mrow>
+              <mn>2</mn>
+            </msup>
+          </mrow>
+        </math>
+        <div class="eq-tag">shifted POD</div>
+      </div>
+      <div class="viz-text">
+        Unlike POD, there's no SVD that solves this in one step,
+        so we start from an initial guess and optimize all parameters with gradient-based methods.
+        That raises two questions, answered by the next two figures.
+        First, which error measure ‖·‖ actually gives the optimizer a useful gradient?
+        Second, with several modes, how do we choose between decompositions that fit the snapshots equally well?
+      </div>
+    </div>
+
+    <!-- Interactive figure: L2 vs Wasserstein as the error measure for a shifted feature -->
+    <figure class="viz" id="w2Viz">
+      <div class="viz-title">Measuring the error: L<sup>2</sup> vs. Wasserstein</div>
+      <div class="viz-canvas"><canvas id="w2Top" aria-label="Data bump and a shifted candidate, with the L2 difference shaded and Wasserstein transport arrows"></canvas></div>
+      <div class="viz-canvas viz-canvas-2"><canvas id="w2Bot" aria-label="L2 error and Wasserstein distance as functions of the shift"></canvas></div>
+      <div class="viz-legend">
+        <span><i class="sw sw-data"></i>data</span>
+        <span><i class="sw sw-cand"></i>candidate</span>
+        <span><i class="sw sw-l2"></i>L<sup>2</sup> error <b id="w2L2"></b></span>
+        <span><i class="sw sw-w2"></i>Wasserstein W<sub>2</sub> <b id="w2W2"></b></span>
+      </div>
+      <div class="viz-controls">
+        <label>shift <input type="range" id="w2Shift" min="-380" max="380" value="-260"> <b id="w2ShiftOut"></b></label>
+      </div>
+      <figcaption>
+        To fit a shifted mode, the optimizer has to move a candidate onto the data, so the error measure needs to say whether a move helps.
+        The L<sup>2</sup> error (shaded) only compares heights point by point. Once the bumps no longer overlap, it is flat:
+        moving the candidate closer doesn't change it, and its gradient with respect to the shift is zero.
+        The Wasserstein distance measures how far the mass has to travel (arrows), so it keeps decreasing all the way to the data.
+        That's why the fit also penalizes the Wasserstein distance.
+      </figcaption>
+    </figure>
+
+    <!-- Interactive figure: two modes, two exact decompositions, RKHS penalty picks the smooth one -->
+    <figure class="viz" id="rkhsViz">
+      <div class="viz-title">Several modes: choosing between exact decompositions with the RKHS norm</div>
+      <div class="viz-canvas"><canvas id="rkhsSnap" aria-label="Snapshot with two waves and the two shifted modes that reconstruct it"></canvas></div>
+      <div class="viz-canvas viz-canvas-2"><canvas id="rkhsTraj" aria-label="Mode positions gamma_1(z) and gamma_2(z) as functions of z, kernel-interpolated through the snapshots"></canvas></div>
+      <div class="viz-legend">
+        <span><i class="sw sw-data"></i>data</span>
+        <span><i class="sw sw-m1"></i>mode 1</span>
+        <span><i class="sw sw-m2"></i>mode 2</span>
+        <span><i class="sw sw-rec"></i>reconstruction</span>
+        <span id="rkhsErr"></span>
+      </div>
+      <div class="viz-controls">
+        <label>snapshot <input type="range" id="rkhsZ" min="0" max="10" step="1" value="1"> <b id="rkhsZOut"></b></label>
+        <label><input type="radio" name="rkhsDec" value="A" checked> RKHS</label>
+        <label><input type="radio" name="rkhsDec" value="B"> no RKHS</label>
+      </div>
+      <div class="viz-legend rkhs-pen">
+        RKHS penalty ‖γ₁‖² + ‖γ₂‖²:
+        <span id="rkhsPenA"></span><span id="rkhsPenB"></span>
+      </div>
+      <figcaption>
+        Two waves travel in opposite directions, and two shifted modes reproduce every snapshot (dots) exactly.
+        But which mode follows which wave? Without a length scale, nothing ties neighbouring snapshots together,
+        so the modes can swap roles from one snapshot to the next. The result is the zigzag (<em>no RKHS</em>), which fits the snapshots just as well.
+        Writing each γ<sub>i</sub>(z) as a kernel interpolant and penalizing its RKHS norm, which measures how much the trajectory bends,
+        picks the smooth solution in which each mode follows one wave (<em>RKHS</em>).
+        Step through the snapshots: both reconstruct every one of them exactly. Only the trajectories differ, and only the smooth one makes sense in between.
+        (Matérn-5/2 kernel, lengthscale 0.6, 11 snapshots.)
+      </figcaption>
+    </figure>
+
+    <!-- References for the citations above (not picked up by the console) -->
+    <div class="refs">
+      <div class="refs-title">References</div>
+      <ol>
+        <li id="ref-1">J. P. Cunningham and Z. Ghahramani.
+          <a href="https://jmlr.org/papers/v16/cunningham15a.html" target="_blank" rel="noopener">Linear dimensionality reduction: survey, insights, and generalizations</a>.
+          <i>Journal of Machine Learning Research</i> 16(89):2859–2900, 2015.</li>
+        <li id="ref-2">J. Reiss, P. Schulze, J. Sesterhenn and V. Mehrmann.
+          <a href="https://arxiv.org/abs/1512.01985" target="_blank" rel="noopener">The shifted proper orthogonal decomposition: a mode decomposition for multiple transport phenomena</a>.
+          <i>SIAM Journal on Scientific Computing</i> 40(3):A1322–A1344, 2018.</li>
+      </ol>
+    </div>
   </section>
 
   <!-- CONFERENCES -->
@@ -477,7 +727,7 @@
   <section class="panel" id="panel-teaching" role="tabpanel">
     <div class="eyebrow">Teaching</div>
     <h1>Courses &amp; mentoring</h1>
-    <p class="lede">For the last 3 years I have been teaching scientific computing to undegraduate students as part of the Armenian Society of Fellows' maths honours courses program. When I was a student, I TAed for several courses at Radboud University.</p>
+    <p class="lede">For the last 3 years I have been teaching 7 and 10 lecture courses on scientific computing to undegraduate students as part of the Armenian Society of Fellows' maths honours courses program. When I was a student, I TAed for several courses at Radboud University.</p>
 
     <h2>Current courses</h2>
     <div class="cv-block">
@@ -524,14 +774,15 @@
 
 <!-- RESIZE HANDLE -->
 <button class="resize-handle" id="resizeHandle"
-        aria-label="Resize console. Drag, or use arrow keys. Double-click to reset."
-        title="Drag to resize · double-click to reset"></button>
+        aria-label="Resize console. Drag, or use arrow keys; drag all the way down to fold it. Double-click to reset."
+        title="Drag to resize · drag all the way down to fold · double-click to reset"></button>
 
 <!-- TERMINAL -->
 <div class="console" id="console" aria-label="Interactive site console">
   <div class="console-head">
     <div class="console-lights"><span></span><span></span><span></span></div>
     <div class="console-title">terminal — robert-et.al</div>
+    <button type="button" class="console-fold" id="consoleFold" aria-label="Fold terminal" title="Fold terminal">▾</button>
   </div>
   <div class="console-scroll" id="consoleScroll" role="log" aria-live="polite"></div>
   <div class="prompt-row">
@@ -539,6 +790,9 @@
     <input id="cmd" type="text" autocomplete="off" spellcheck="false" aria-label="Console command input" />
   </div>
 </div>
+
+<!-- Shown only while the terminal is folded -->
+<button type="button" class="term-reopen" id="termReopen" aria-label="Show terminal">▴ terminal</button>
 
 <script>
 (function () {
@@ -556,8 +810,20 @@
   };
   const contentEl = document.getElementById("content");
 
-  function showSection(name) {
+  /* Each tab has its own URL: #publications, #cv, … (About is the bare address).
+     Back/forward move between tabs, and a shared link opens the right one. */
+  const BASE_TITLE = document.title;
+  const sectionFromHash = () => { const h = location.hash.slice(1).toLowerCase(); return panels[h] ? h : "about"; };
+
+  function showSection(name, updateUrl = true) {
     if (!panels[name]) return false;
+    if (updateUrl && name !== sectionFromHash()) {
+      // pushState is blocked for pages opened as local files; fall back to setting the hash
+      try { history.pushState(null, "", name === "about" ? location.pathname + location.search : "#" + name); }
+      catch (e) { location.hash = name === "about" ? "" : name; }
+    }
+    const tab = tabs.find(t => t.dataset.section === name);
+    document.title = name === "about" ? BASE_TITLE : `${tab ? tab.textContent.trim() : name} — ${BASE_TITLE}`;
     tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.section === name)));
     Object.entries(panels).forEach(([key, el]) => el.classList.toggle("active", key === name));
     contentEl.scrollTop = 0;
@@ -569,13 +835,15 @@
   }
 
   tabs.forEach(t => t.addEventListener("click", () => showSection(t.dataset.section)));
+  window.addEventListener("popstate", () => showSection(sectionFromHash(), false));
+  if (sectionFromHash() !== "about") showSection(sectionFromHash(), false);   // opened via a #tab link
 
   /* ---------- Terminal ---------- */
   const scroll = document.getElementById("consoleScroll");
   const input = document.getElementById("cmd");
   const consoleEl = document.getElementById("console");
 
-  const COMMANDS = ["about", "publications", "conferences", "teaching", "personal", "cv", "help", "ls", "theme", "clear"];
+  const COMMANDS = ["about", "publications", "conferences", "teaching", "personal", "cv", "spod", "help", "ls", "theme", "clear"];
 
   /* Terminal theme: graphite (dark, default) or paper (light), remembered between visits */
   const TERM_THEMES = { dark: "graphite", light: "paper" };
@@ -674,7 +942,98 @@
     scroll.scrollTop = scroll.scrollHeight;
   }
 
+  /* ---------- "spod": the shifted-POD picture as an animated text plot ----------
+     Same model as the figure on the Publications tab: U(z,x) = α₀(z) φ₀(x − γ₀(z)). */
+  let stopSpod = null;
+  function spod() {
+    const C0 = 0.22, H = 0.15, VMAX = 1.6, ROWS = 7;
+    const gamma = z => 0.52 * z, alpha = z => 1 + 0.5 * z;
+    const phi0 = x => Math.max(0, 1 - ((x - C0) / H) ** 2);
+
+    // how many characters fit across the console
+    const probe = document.createElement("span");
+    probe.textContent = "M".repeat(20); probe.style.visibility = "hidden";
+    scroll.appendChild(probe);
+    const chW = probe.getBoundingClientRect().width / 20 || 8;
+    probe.remove();
+    const W = Math.max(40, Math.min(90, Math.floor((scroll.clientWidth - 24) / chW)));
+    const col = x => Math.round(x * (W - 1));
+    const sub0 = "₀";
+
+    const block = document.createElement("div");
+    block.className = "line plot";
+    scroll.appendChild(block);
+
+    function frame(z) {
+      const g = gamma(z), a = alpha(z);
+      const grid = Array.from({ length: ROWS }, () => Array.from({ length: W }, () => [" ", ""]));
+      const put = (r, c, ch, cls, force) => {
+        if (r < 0 || r >= ROWS || c < 0 || c >= W) return;
+        if (force || grid[r][c][0] === " ") grid[r][c] = [ch, cls];
+      };
+      const rowOf = v => ROWS - 1 - Math.min(ROWS - 1, Math.floor((v / VMAX) * ROWS));
+      // snapshot: filled with full/half blocks (green)
+      for (let c = 0; c < W; c++) {
+        const v = a * phi0(c / (W - 1) - g);
+        const halves = Math.round((v / VMAX) * ROWS * 2);
+        for (let k = 0; k < Math.floor(halves / 2); k++) put(ROWS - 1 - k, c, "█", "t-green", true);
+        if (halves % 2) put(ROWS - 1 - Math.floor(halves / 2), c, "▄", "t-green", true);
+      }
+      // reference mode: dotted outline (red)
+      for (let c = 0; c < W; c++) {
+        const v = phi0(c / (W - 1));
+        if (v > 0.03) put(rowOf(v), c, "•", "t-red");
+      }
+      const cr = col(C0), cn = col(C0 + g);
+      // guides: vertical at both peaks, horizontal at the reference peak height
+      for (let r = 0; r < ROWS; r++) { put(r, cr, "┆", "t-guide"); if (cn - cr > 1) put(r, cn, "┆", "t-guide"); }
+      for (let c = cr + 1; c < cn; c++) put(rowOf(1), c, "╌", "t-guide");
+      // alpha_0(z): label to the right of the moved bump
+      const lab = `α${sub0}(z)`, lc = col(C0 + g + H) + 2, lr = rowOf((1 + a) / 2);
+      if (a > 1.05 && lc + lab.length <= W) [...lab].forEach((ch, i) => put(lr, lc + i, ch, "t-orange", true));
+
+      // gamma_0(z) arrow row above the plot
+      const top = Array.from({ length: W }, () => [" ", ""]);
+      if (cn - cr >= 2) {
+        top[cr] = ["◄", "t-purple"]; top[cn] = ["►", "t-purple"];
+        for (let c = cr + 1; c < cn; c++) top[c] = ["─", "t-purple"];
+        const gl = ` γ${sub0}(z) `;
+        if (cn - cr > gl.length + 2) {
+          const start = Math.round((cr + cn) / 2 - gl.length / 2);
+          [...gl].forEach((ch, i) => (top[start + i] = [ch, "t-purple"]));
+        }
+      }
+      const rowHtml = cells => {
+        let html = "", cur = null, buf = "";
+        const flush = () => { if (buf) html += cur ? `<span class="${cur}">${buf}</span>` : buf; buf = ""; };
+        cells.forEach(([ch, cls]) => { if (cls !== cur) { flush(); cur = cls; } buf += ch; });
+        flush();
+        return html;
+      };
+      const lines = [rowHtml(top), ...grid.map(rowHtml), "─".repeat(W),
+        `<span class="t-red">•</span> φ${sub0}  <span class="t-green">█</span> U(z)   ` +
+        `<span class="dim">z = ${z.toFixed(2)}  γ${sub0}(z) = ${g.toFixed(2)}  α${sub0}(z) = ${a.toFixed(2)}</span>`];
+      block.innerHTML = lines.join("\n");
+    }
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { frame(0.8); scroll.scrollTop = scroll.scrollHeight; return; }
+    let start = null, raf = 0;
+    const DURATION = 7500;                                   // forth, back, forth: ends at z = 1
+    const step = ts => {
+      if (start === null) start = ts;
+      const p = Math.min(1, (ts - start) / DURATION), q = 3 * p;
+      frame(q <= 1 ? q : q <= 2 ? 2 - q : q - 2);
+      if (p < 1) raf = requestAnimationFrame(step); else stopSpod = null;
+    };
+    frame(0);
+    scroll.scrollTop = scroll.scrollHeight;
+    raf = requestAnimationFrame(step);
+    stopSpod = () => { cancelAnimationFrame(raf); stopSpod = null; };
+  }
+
   function run(raw) {
+    if (stopSpod) stopSpod();
     const cmd = raw.trim().toLowerCase();
     printEcho(raw);
     if (cmd === "") return;
@@ -700,9 +1059,14 @@
       print(COMMANDS.filter(c => c !== "help" && c !== "ls").join("   "));
       return;
     }
+    if (cmd === "spod") {
+      spod();
+      return;
+    }
     if (panels[cmd]) {
       showSection(cmd);
       sectionLines(cmd).forEach(l => l.link ? printLink(l.link) : print(l.text, l.cls, l.item));
+      if (cmd === "publications") print("try 'spod' to see the idea behind the preprint.", "dim");
       return;
     }
     print(`command not found: ${cmd}`, "err");
@@ -789,9 +1153,36 @@
     document.body.classList.add("resizing");
   });
 
+  /* Folding: drag the handle well below the minimum height (or press ▾) and the terminal folds away;
+     the "▴ terminal" tab at the bottom brings it back at its previous height. Remembered between visits. */
+  const FOLD_AT = 45;                                 // drag below this height to fold
+  const foldBtn = document.getElementById("consoleFold");
+  const reopenBtn = document.getElementById("termReopen");
+  function setFolded(folded) {
+    document.body.classList.toggle("term-folded", folded);
+    try { localStorage.setItem("term-folded", folded ? "1" : "0"); } catch (e) {}
+    if (folded) {
+      if (document.activeElement === input || consoleEl.contains(document.activeElement)) reopenBtn.focus();
+    } else {
+      scroll.scrollTop = scroll.scrollHeight;
+      input.focus();
+    }
+    updateOverflowHint();
+  }
+  foldBtn.addEventListener("click", (e) => { e.stopPropagation(); setFolded(true); });
+  foldBtn.addEventListener("mouseup", (e) => e.stopPropagation());   // don't refocus the prompt
+  reopenBtn.addEventListener("click", () => setFolded(false));
+  try { if (localStorage.getItem("term-folded") === "1") document.body.classList.add("term-folded"); } catch (e) {}
+
   handle.addEventListener("pointermove", (e) => {
     if (!handle.classList.contains("dragging")) return;
-    setConsoleHeight(dragStartH + (dragStartY - e.clientY));  // dragging up grows the console
+    const target = dragStartH + (dragStartY - e.clientY);      // dragging up grows the console
+    if (target < FOLD_AT) {                                    // dragged too far down: fold
+      endDrag(e);
+      setFolded(true);
+      return;
+    }
+    setConsoleHeight(target);
   });
 
   const endDrag = (e) => {
@@ -816,6 +1207,7 @@
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
       const h = consoleEl.getBoundingClientRect().height;
+      if (e.key === "ArrowDown" && h <= MIN_H) { setFolded(true); return; }   // already at minimum: fold
       setConsoleHeight(h + (e.key === "ArrowUp" ? step : -step));
     } else if (e.key === "Home") {
       e.preventDefault();
@@ -854,6 +1246,461 @@
   print("type 'help' (or 'ls') to list commands.", "dim");
   input.focus();
 })();
+</script>
+
+<script>
+/* ---------- Shifted POD figure ----------
+   Data: U(z, x) = alpha0(z) * phi0(x - gamma0(z)), phi0 a parabolic bump (compact support).
+   Shifted POD with one mode reproduces it exactly; the drawing annotates gamma0(z) and alpha0(z).
+   Optional POD comparison: modes from NS snapshots (method of snapshots, Jacobi eigensolver),
+   reconstruction = projection onto the first k modes. */
+(function () {
+  "use strict";
+  const canvas = document.getElementById("spodCanvas");
+  if (!canvas) return;
+  const fig = document.getElementById("spodViz");
+  const N = 300, NS = 40, C0 = 0.22, H = 0.15;
+  const xs = Array.from({ length: N }, (_, i) => i / (N - 1));
+  const gamma = z => 0.52 * z;           // shift
+  const alpha = z => 1 + 0.5 * z;         // amplitude
+  const phi0 = x => Math.max(0, 1 - ((x - C0) / H) ** 2);
+  const snap = z => xs.map(x => alpha(z) * phi0(x - gamma(z)));
+  const ref = xs.map(phi0);
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+
+  // POD basis (for the comparison)
+  const X = Array.from({ length: NS }, (_, j) => snap(j / (NS - 1)));
+  const A = X.map(a => X.map(b => dot(a, b)));
+  const V = A.map((_, i) => A.map((_, j) => (i === j ? 1 : 0)));
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let off = 0;
+    for (let p = 0; p < NS; p++) for (let q = p + 1; q < NS; q++) off += A[p][q] ** 2;
+    if (off < 1e-20) break;
+    for (let p = 0; p < NS; p++) for (let q = p + 1; q < NS; q++) {
+      if (Math.abs(A[p][q]) < 1e-14) continue;
+      const th = (A[q][q] - A[p][p]) / (2 * A[p][q]);
+      const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+      const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < NS; k++) { const a = A[k][p], b = A[k][q]; A[k][p] = c * a - s * b; A[k][q] = s * a + c * b; }
+      for (let k = 0; k < NS; k++) { const a = A[p][k], b = A[q][k]; A[p][k] = c * a - s * b; A[q][k] = s * a + c * b; }
+      for (let k = 0; k < NS; k++) { const a = V[k][p], b = V[k][q]; V[k][p] = c * a - s * b; V[k][q] = s * a + c * b; }
+    }
+  }
+  const order = A.map((_, i) => i).sort((i, j) => A[j][j] - A[i][i]);
+  const modes = order.slice(0, 15).map(col => {
+    const phi = new Array(N).fill(0);
+    for (let j = 0; j < NS; j++) for (let i = 0; i < N; i++) phi[i] += V[j][col] * X[j][i];
+    const nrm = Math.sqrt(dot(phi, phi));
+    return phi.map(v => v / nrm);
+  });
+  const podRecon = (u, k) => {
+    const r = new Array(N).fill(0);
+    for (let m = 0; m < k; m++) { const a = dot(modes[m], u); for (let i = 0; i < N; i++) r[i] += a * modes[m][i]; }
+    return r;
+  };
+  const relErr = (r, u) => { let e = 0; for (let i = 0; i < N; i++) e += (r[i] - u[i]) ** 2; return Math.sqrt(e / dot(u, u)); };
+
+  // UI
+  const zSlider = document.getElementById("spodT");
+  const kSlider = document.getElementById("spodModes");
+  const podOn = document.getElementById("spodPodOn");
+  const playBtn = document.getElementById("spodPlay");
+  const kOut = document.getElementById("spodK");
+  const vals = document.getElementById("spodVals");
+  const errPod = document.getElementById("spodErrPod");
+  const ctx = canvas.getContext("2d");
+  const COBALT = getComputedStyle(document.documentElement).getPropertyValue("--cobalt").trim() || "#1D4FD8";
+  const RED = "#A80000", GREEN = "#0A7F0A", PURPLE = "#800080", ORANGE = "#F26B00", GUIDE = "#A6A6A6";
+  const SERIF = '"STIX Two Text", Georgia, serif';
+
+  function arrow(x1, y1, x2, y2, color, both) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 4) return;
+    const ux = (x2 - x1) / len, uy = (y2 - y1) / len, hl = Math.min(11, len / 2.2), hw = 6;
+    const head = (tx, ty, dx, dy) => {
+      ctx.beginPath(); ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - dx * hl - dy * hw, ty - dy * hl + dx * hw);
+      ctx.lineTo(tx - dx * hl + dy * hw, ty - dy * hl - dx * hw);
+      ctx.closePath(); ctx.fill();
+    };
+    ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x1 + (both ? ux * hl : 0), y1 + (both ? uy * hl : 0)); ctx.lineTo(x2 - ux * hl, y2 - uy * hl); ctx.stroke();
+    head(x2, y2, ux, uy);
+    if (both) head(x1, y1, -ux, -uy);
+  }
+  // Label like "γ₀(z)": base letter, a real (smaller, lowered) subscript 0, then the argument.
+  // A white backdrop keeps it readable where it crosses a curve.
+  function label(base, arg, x, y, color, align) {
+    const big = `italic 18px ${SERIF}`, small = `13px ${SERIF}`;
+    ctx.font = big; const wb = ctx.measureText(base).width, wa = ctx.measureText(arg).width;
+    ctx.font = small; const ws = ctx.measureText("0").width + 1;
+    const total = wb + ws + wa;
+    let x0 = align === "center" ? x - total / 2 : align === "right" ? x - total : x;
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillRect(x0 - 3, y - 12, total + 6, 26);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = color;
+    ctx.font = big; ctx.fillText(base, x0, y);
+    ctx.font = small; ctx.fillText("0", x0 + wb, y + 6);
+    ctx.font = big; ctx.fillText(arg, x0 + wb + ws, y);
+  }
+
+  function draw() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const z = zSlider.value / 1000, k = +kSlider.value, g = gamma(z), a = alpha(z);
+    const u = snap(z);
+    vals.textContent = `z = ${z.toFixed(2)} · γ₀(z) = ${g.toFixed(2)} · α₀(z) = ${a.toFixed(2)}`;
+    kOut.textContent = k;
+
+    const padX = 18, top = 14, bottom = h - 18;
+    const PX = x => padX + x * (w - 2 * padX);
+    const PY = v => bottom - (v + 0.3) / 2.15 * (bottom - top);
+    const curve = (arr, color, width, dash) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.lineJoin = "round";
+      ctx.beginPath(); arr.forEach((v, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, PX(xs[i]), PY(v))); ctx.stroke();
+      ctx.setLineDash([]);
+    };
+
+    // baseline
+    ctx.strokeStyle = "#1B1F24"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padX, PY(0)); ctx.lineTo(w - padX, PY(0)); ctx.stroke();
+
+    const xRef = PX(C0), xNew = PX(C0 + g), yTop = PY(1.72);
+    // guides: vertical at both peaks, horizontal at the reference peak height
+    ctx.strokeStyle = GUIDE; ctx.lineWidth = 2; ctx.setLineDash([9, 7]);
+    ctx.beginPath(); ctx.moveTo(xRef, PY(0)); ctx.lineTo(xRef, yTop); ctx.stroke();
+    if (xNew - xRef > 4) { ctx.beginPath(); ctx.moveTo(xNew, PY(0)); ctx.lineTo(xNew, yTop); ctx.stroke(); }
+    ctx.strokeStyle = "#D0D0D0";
+    ctx.beginPath(); ctx.moveTo(xRef, PY(1)); ctx.lineTo(xNew, PY(1)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (podOn.checked) {
+      const pod = podRecon(u, k);
+      curve(pod, COBALT, 2, [7, 5]);
+      errPod.textContent = `· error ${(100 * relErr(pod, u)).toFixed(1)}% (shifted POD: 0%)`;
+    }
+    curve(ref, RED, 3.5);
+    curve(u, GREEN, 3.5);
+
+    // gamma_0(z): horizontal arrow between the peaks
+    arrow(xRef, yTop, xNew, yTop, PURPLE, true);
+    if (xNew - xRef > 40) label("γ", "(z)", (xRef + xNew) / 2, yTop + 19, PURPLE, "center");
+    // alpha_0(z): vertical arrow from the reference height to the new peak, just left of it
+    const xa = xNew - 12;
+    arrow(xa, PY(1), xa, PY(a), ORANGE, true);
+    if (PY(1) - PY(a) > 14) label("α", "(z)", xNew + 30, (PY(1) + PY(a)) / 2, ORANGE);
+    label("φ", "(x)", PX(C0 - H) - 6, PY(0.75), RED, "right");
+  }
+
+  let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, last = 0, dir = 1;
+  if (!playing) zSlider.value = 780;                       // still image: show the shift and rescale
+  const setPlayLabel = () => { playBtn.textContent = playing ? "❚❚" : "▶"; };
+  setPlayLabel();
+  function tick(ts) {
+    if (playing && canvas.clientWidth) {
+      const dt = last ? Math.min(ts - last, 50) : 0;
+      let v = +zSlider.value + dir * dt * 0.3;            // ~3.3 s per sweep, back and forth
+      if (v >= 1000) { v = 1000; dir = -1; } else if (v <= 0) { v = 0; dir = 1; }
+      zSlider.value = v;
+      draw();
+    }
+    last = ts;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  playBtn.addEventListener("click", () => { playing = !playing; setPlayLabel(); });
+  zSlider.addEventListener("input", () => { playing = false; setPlayLabel(); draw(); });
+  kSlider.addEventListener("input", draw);
+  podOn.addEventListener("change", () => { fig.classList.toggle("pod-on", podOn.checked); draw(); });
+  new ResizeObserver(draw).observe(canvas);
+})();
+</script>
+
+
+<script>
+/* ---------- Several modes + RKHS regularization ----------
+   Data: two identical bumps, centres cL(z) = 0.2 + 0.6z and cR(z) = 0.8 - 0.6z, crossing at z = 0.5.
+   Two decompositions, both exact at the snapshots:
+     A "RKHS":    mode 1 follows the left wave, mode 2 the right one; gamma_i(z) is a kernel interpolant
+                  (constant mean + Matérn-5/2) through the snapshots.
+     B "no RKHS": no length scale, so nothing links neighbouring snapshots: the modes swap waves at every
+                  other snapshot, and gamma_i(z) just connects the dots (zigzag).
+   The RKHS penalty sum_i (y_i - m_i)^T K^{-1} (y_i - m_i) is evaluated for both with the same kernel. */
+(function () {
+  "use strict";
+  const cSnap = document.getElementById("rkhsSnap"), cTraj = document.getElementById("rkhsTraj");
+  if (!cSnap) return;
+  const NS = 11, ELL = 0.6, H = 0.12, N = 300;
+  const zs = Array.from({ length: NS }, (_, j) => j / (NS - 1));
+  const xs = Array.from({ length: N }, (_, i) => i / (N - 1));
+  const cL = z => 0.2 + 0.6 * z, cR = z => 0.8 - 0.6 * z;
+  const bump = (x, c) => Math.max(0, 1 - ((x - c) / H) ** 2);
+  const kern = (a, b) => { const s = Math.sqrt(5) * Math.abs(a - b) / ELL; return (1 + s + s * s / 3) * Math.exp(-s); };
+  const K = zs.map(a => zs.map(b => kern(a, b) + (a === b ? 1e-9 : 0)));
+  function solve(A, rhs) {
+    const n = rhs.length, M = A.map((r, i) => [...r, rhs[i]]);
+    for (let i = 0; i < n; i++) {
+      let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r;
+      [M[i], M[p]] = [M[p], M[i]];
+      for (let r = i + 1; r < n; r++) { const f = M[r][i] / M[i][i]; for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c]; }
+    }
+    const x = new Array(n);
+    for (let i = n - 1; i >= 0; i--) { let t = M[i][n]; for (let c = i + 1; c < n; c++) t -= M[i][c] * x[c]; x[i] = t / M[i][i]; }
+    return x;
+  }
+  // RKHS penalty of the snapshot values y (kernel interpolant with constant mean)
+  function penalty(y) {
+    const m = y.reduce((a, b) => a + b) / y.length, yc = y.map(v => v - m), c = solve(K, yc);
+    return { m, c, pen: yc.reduce((t, v, i) => t + v * c[i], 0) };
+  }
+  // trajectory through the snapshot values: smooth kernel interpolant, or straight segments (zigzag)
+  function trajectory(ys, smooth) {
+    const { m, c, pen } = penalty(ys);
+    const f = smooth
+      ? z => m + zs.reduce((t, zj, i) => t + c[i] * kern(z, zj), 0)
+      : z => { const u = Math.min(NS - 1 - 1e-9, Math.max(0, z * (NS - 1))), j = Math.floor(u), w = u - j; return (1 - w) * ys[j] + w * ys[j + 1]; };
+    return { f, ys, pen };
+  }
+  const zig = (i, j) => ((j % 2 === 0) === (i === 0) ? cL : cR)(zs[j]);   // swap roles at every other snapshot
+  const DEC = {
+    A: [trajectory(zs.map(cL), true), trajectory(zs.map(cR), true)],
+    B: [trajectory(zs.map((_, j) => zig(0, j)), false), trajectory(zs.map((_, j) => zig(1, j)), false)],
+  };
+  const PEN = { A: DEC.A[0].pen + DEC.A[1].pen, B: DEC.B[0].pen + DEC.B[1].pen };
+
+  const zSl = document.getElementById("rkhsZ"), zOut = document.getElementById("rkhsZOut");
+  const errOut = document.getElementById("rkhsErr"), penA = document.getElementById("rkhsPenA"), penB = document.getElementById("rkhsPenB");
+  const radios = [...document.querySelectorAll('input[name="rkhsDec"]')];
+  const dec = () => radios.find(r => r.checked).value;
+  penA.textContent = `RKHS = ${PEN.A.toFixed(2)}`;
+  penB.textContent = `no RKHS = ${PEN.B.toFixed(0)}`;
+
+  const COBALT = getComputedStyle(document.documentElement).getPropertyValue("--cobalt").trim() || "#1D4FD8";
+  const COL = ["#A80000", COBALT], SERIF = '"STIX Two Text", Georgia, serif';
+
+  function setup(cv) {
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (!w || !h) return null;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+  function sublabel(ctx, base, sub, arg, x, y, color, align) {
+    const big = `italic 17px ${SERIF}`, small = `12px ${SERIF}`;
+    ctx.font = big; const wb = ctx.measureText(base).width, wa = ctx.measureText(arg).width;
+    ctx.font = small; const ws = ctx.measureText(sub).width + 1;
+    const x0 = align === "right" ? x - (wb + ws + wa) : x;
+    ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(x0 - 3, y - 12, wb + ws + wa + 6, 25);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = color;
+    ctx.font = big; ctx.fillText(base, x0, y);
+    ctx.font = small; ctx.fillText(sub, x0 + wb, y + 6);
+    ctx.font = big; ctx.fillText(arg, x0 + wb + ws, y);
+  }
+
+  function draw() {
+    const j = +zSl.value, z = zs[j], d = dec(), [g1, g2] = DEC[d];
+    zOut.textContent = `${j + 1} of ${NS} · z = ${z.toFixed(1)}`;
+    const p1 = g1.f(z), p2 = g2.f(z);
+    const data = xs.map(x => bump(x, cL(z)) + bump(x, cR(z)));
+    const m1 = xs.map(x => bump(x, p1)), m2 = xs.map(x => bump(x, p2));
+    const rec = xs.map((_, i) => m1[i] + m2[i]);
+    let e = 0, nn = 0; data.forEach((v, i) => { e += (rec[i] - v) ** 2; nn += v * v; });
+    errOut.textContent = `· error at this snapshot: ${(100 * Math.sqrt(e / nn)).toFixed(1)}%`;
+    penA.classList.toggle("sel", d === "A"); penB.classList.toggle("sel", d === "B");
+
+    // --- snapshot panel ---
+    const S = setup(cSnap);
+    if (S) {
+      const { ctx, w, h } = S, pad = 18, bottom = h - 18, top = 12;
+      const PX = x => pad + x * (w - 2 * pad), PY = v => bottom - v / 2.15 * (bottom - top);
+      const curve = (arr, color, width, dash) => {
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []); ctx.lineJoin = "round";
+        ctx.beginPath(); arr.forEach((v, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, PX(xs[i]), PY(v))); ctx.stroke(); ctx.setLineDash([]);
+      };
+      ctx.strokeStyle = "#1B1F24"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pad, PY(0)); ctx.lineTo(w - pad, PY(0)); ctx.stroke();
+      curve(data, "#C9CDD2", 7);
+      curve(m1, COL[0], 2.5);
+      curve(m2, COL[1], 2.5);
+      curve(rec, "#1B1F24", 1.6, [6, 5]);
+      sublabel(ctx, "φ", "1", "", PX(p1), PY(1) - 16, COL[0], "right");
+      sublabel(ctx, "φ", "2", "", PX(p2) + 4, PY(1) - 16, COL[1]);
+      ctx.fillStyle = "#4A5158"; ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace"; ctx.textAlign = "left";
+      ctx.fillText(`snapshot ${j + 1} of ${NS}, z = ${z.toFixed(1)}`, pad, h - 4);
+    }
+
+    // --- trajectory panel: position of each mode vs z ---
+    const T = setup(cTraj);
+    if (T) {
+      const { ctx, w, h } = T, left = 44, right = w - 70, top = 14, bottom = h - 26;
+      const PZ = t => left + t * (right - left), PG = g => bottom - (g - 0.1) / 0.8 * (bottom - top);
+      ctx.strokeStyle = "#1B1F24"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, bottom); ctx.lineTo(right, bottom); ctx.stroke();
+      ctx.fillStyle = "#4A5158"; ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace";
+      ctx.textAlign = "center"; ctx.fillText("z", (left + right) / 2, h - 6);
+      ctx.save(); ctx.translate(14, (top + bottom) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("mode position", 0, 0); ctx.restore();
+      const path = (f, color, width, dash) => {
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+        ctx.beginPath(); for (let i = 0; i <= 200; i++) { const t = i / 200; (i ? ctx.lineTo : ctx.moveTo).call(ctx, PZ(t), PG(f(t))); } ctx.stroke(); ctx.setLineDash([]);
+      };
+      const other = d === "A" ? DEC.B : DEC.A;
+      path(other[0].f, "#D0D0D0", 1.5, [5, 4]); path(other[1].f, "#D0D0D0", 1.5, [5, 4]);
+      [g1, g2].forEach((g, i) => {
+        path(g.f, COL[i], 2.5);
+        ctx.fillStyle = COL[i]; g.ys.forEach((y, j) => { ctx.beginPath(); ctx.arc(PZ(zs[j]), PG(y), 3.5, 0, 2 * Math.PI); ctx.fill(); });
+        sublabel(ctx, "γ", String(i + 1), "(z)", right + 8, PG(g.f(1)), COL[i]);
+      });
+      ctx.strokeStyle = "#A6A6A6"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(PZ(z), top); ctx.lineTo(PZ(z), bottom); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+
+  // No animation: the slider steps through the snapshots
+  zSl.addEventListener("input", draw);
+  radios.forEach(r => r.addEventListener("change", draw));
+  const ro = new ResizeObserver(draw); ro.observe(cSnap); ro.observe(cTraj);
+})();
+</script>
+
+
+<script>
+/* ---------- L2 vs Wasserstein for a shifted bump ----------
+   Data: bump centred at 0.5. Candidate: the same bump shifted by s.
+   L2 = sqrt(int (u - v)^2 dx); W2 from the quantile functions of the normalised densities
+   (1D optimal transport: W2^2 = int_0^1 |F^-1(t) - G^-1(t)|^2 dt). Transport arrows follow the 1D optimal map. */
+(function () {
+  "use strict";
+  const cTop = document.getElementById("w2Top"), cBot = document.getElementById("w2Bot");
+  if (!cTop) return;
+  const N = 600, H = 0.1, C = 0.5, dx = 1 / (N - 1);
+  const xs = Array.from({ length: N }, (_, i) => i * dx);
+  const bump = (x, c) => Math.max(0, 1 - ((x - c) / H) ** 2);
+  const data = xs.map(x => bump(x, C));
+  const quantiles = (u, M) => {           // M quantiles of the density u (normalised)
+    const cdf = []; let acc = 0;
+    u.forEach(v => { acc += v; cdf.push(acc); });
+    const out = []; let i = 0;
+    for (let k = 0; k < M; k++) {
+      const t = ((k + 0.5) / M) * acc;
+      while (cdf[i] < t) i++;
+      const prev = i ? cdf[i - 1] : 0, f = (t - prev) / (cdf[i] - prev || 1);
+      out.push((i - 1 + f) * dx);
+    }
+    return out;
+  };
+  const qData = quantiles(data, 400);
+  function errors(sh) {
+    const cand = xs.map(x => bump(x, C + sh));
+    let l2 = 0; for (let i = 0; i < N; i++) l2 += (cand[i] - data[i]) ** 2 * dx;
+    const q = quantiles(cand, 400); let w = 0; for (let k = 0; k < 400; k++) w += (q[k] - qData[k]) ** 2 / 400;
+    return { cand, l2: Math.sqrt(l2), w2: Math.sqrt(w) };
+  }
+  // error curves over the whole slider range (computed once)
+  const SH = Array.from({ length: 153 }, (_, k) => -0.38 + (0.76 * k) / 152);
+  const curves = SH.map(errors);
+  const L2MAX = Math.max(...curves.map(c => c.l2)), W2MAX = Math.max(...curves.map(c => c.w2));
+
+  const slider = document.getElementById("w2Shift"), shOut = document.getElementById("w2ShiftOut");
+  const outL2 = document.getElementById("w2L2"), outW2 = document.getElementById("w2W2");
+  const DATA = "#C9CDD2", CAND = "#0A7F0A", L2C = "#F26B00", W2C = "#800080";
+
+  function setup(cv) {
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (!w || !h) return null;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+  function arrowH(ctx, x1, x2, y, color) {
+    if (Math.abs(x2 - x1) < 6) return;
+    const d = Math.sign(x2 - x1);
+    ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2 - d * 7, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y); ctx.lineTo(x2 - d * 8, y - 4); ctx.lineTo(x2 - d * 8, y + 4); ctx.closePath(); ctx.fill();
+  }
+
+  function draw() {
+    const sh = slider.value / 1000, e = errors(sh);
+    shOut.textContent = (sh >= 0 ? "+" : "") + sh.toFixed(2);
+    outL2.textContent = e.l2.toFixed(2);
+    outW2.textContent = e.w2.toFixed(2);
+
+    // --- top: the two bumps, L2 difference shaded, transport arrows ---
+    const T = setup(cTop);
+    if (T) {
+      const { ctx, w, h } = T, pad = 18, bottom = h - 16, top = 14;
+      const PX = x => pad + x * (w - 2 * pad), PY = v => bottom - v / 1.25 * (bottom - top);
+      ctx.fillStyle = "rgba(242,107,0,0.22)";            // |u - v| shaded
+      ctx.beginPath(); ctx.moveTo(PX(0), PY(0));
+      xs.forEach((x, i) => ctx.lineTo(PX(x), PY(Math.max(data[i], e.cand[i]))));
+      ctx.lineTo(PX(1), PY(0));
+      for (let i = N - 1; i >= 0; i--) ctx.lineTo(PX(xs[i]), PY(Math.min(data[i], e.cand[i])));
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#1B1F24"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pad, PY(0)); ctx.lineTo(w - pad, PY(0)); ctx.stroke();
+      const curve = (arr, color, width) => {
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = "round";
+        ctx.beginPath(); arr.forEach((v, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, PX(xs[i]), PY(v))); ctx.stroke();
+      };
+      curve(data, DATA, 7);
+      curve(e.cand, CAND, 3);
+      // transport arrows: move candidate quantiles onto data quantiles, at staggered heights
+      const qc = quantiles(e.cand, 5), qd = quantiles(data, 5);
+      qc.forEach((xc, k) => arrowH(ctx, PX(xc), PX(qd[k]), PY(0.12 + 0.16 * Math.min(k, 4 - k) + 0.04 * k), W2C));
+    }
+
+    // --- bottom: both errors vs shift (each scaled to its own maximum) ---
+    const B = setup(cBot);
+    if (B) {
+      const { ctx, w, h } = B, left = 40, right = w - 16, top = 14, bottom = h - 28;
+      const PS = t => left + (t + 0.38) / 0.76 * (right - left), PV = v => bottom - v * (bottom - top);
+      ctx.strokeStyle = "#1B1F24"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, bottom); ctx.lineTo(right, bottom); ctx.stroke();
+      ctx.fillStyle = "#4A5158"; ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace"; ctx.textAlign = "center";
+      ctx.fillText("0", PS(0), bottom + 13);
+      ctx.textAlign = "right"; ctx.fillText("shift →", right, h - 4); ctx.textAlign = "center";
+      ctx.save(); ctx.translate(14, (top + bottom) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("error (scaled)", 0, 0); ctx.restore();
+      const plot = (key, max, color) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.beginPath();
+        curves.forEach((c, k) => (k ? ctx.lineTo : ctx.moveTo).call(ctx, PS(SH[k]), PV(c[key] / max))); ctx.stroke();
+        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(PS(sh), PV(e[key] / max), 5, 0, 2 * Math.PI); ctx.fill();
+      };
+      plot("l2", L2MAX, L2C);
+      plot("w2", W2MAX, W2C);
+      ctx.strokeStyle = "#A6A6A6"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(PS(sh), top); ctx.lineTo(PS(sh), bottom); ctx.stroke(); ctx.setLineDash([]);
+      // mark where L2 goes flat (no overlap: |shift| >= 2H)
+      ctx.fillStyle = "rgba(242,107,0,0.08)";
+      ctx.fillRect(left + 1, top, PS(-2 * H) - left - 1, bottom - top);
+      ctx.fillRect(PS(2 * H), top, right - PS(2 * H), bottom - top);
+      ctx.fillStyle = L2C; ctx.textAlign = "center";
+      ctx.fillText("L² flat:", (left + PS(-2 * H)) / 2, bottom - 26);
+      ctx.fillText("zero gradient", (left + PS(-2 * H)) / 2, bottom - 12);
+      ctx.fillText("L² flat:", (PS(2 * H) + right) / 2, bottom - 26);
+      ctx.fillText("zero gradient", (PS(2 * H) + right) / 2, bottom - 12);
+    }
+  }
+  slider.addEventListener("input", draw);
+  const ro = new ResizeObserver(draw); ro.observe(cTop); ro.observe(cBot);
+})();
+</script>
+
+
+<script>
+/* Citation links: scroll to the reference without changing the URL hash (the hash selects the tab). */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a.cite");
+  if (!a) return;
+  e.preventDefault();
+  const li = document.getElementById(a.dataset.ref);
+  if (!li) return;
+  li.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  li.classList.add("flash");
+  setTimeout(() => li.classList.remove("flash"), 1400);
+});
 </script>
 
 </body>
