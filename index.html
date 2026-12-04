@@ -659,18 +659,17 @@
       </div>
       <div class="viz-controls">
         <label>snapshot <input type="range" id="rkhsZ" min="0" max="10" step="1" value="1"> <b id="rkhsZOut"></b></label>
-        <label><input type="radio" name="rkhsDec" value="A" checked> RKHS</label>
-        <label><input type="radio" name="rkhsDec" value="B"> no RKHS</label>
+        <label><input type="radio" name="rkhsDec" value="A" checked> good reconstruction</label>
+        <label><input type="radio" name="rkhsDec" value="B"> bad reconstruction</label>
       </div>
       <div class="viz-legend rkhs-pen">
         RKHS penalty ‖γ₁‖² + ‖γ₂‖²:
         <span id="rkhsPenA"></span><span id="rkhsPenB"></span>
       </div>
       <figcaption>
-        The above visualization shows two waves traveling towards eachother. However, there are two possible reconstructions that both perfectly reconstruct the snapshot data: toggle "bad reconstruction" and "good reconstruction" to see it.
-        In one reconstruction, the modes are "swapping places" and jumping all over the place. To discriminate between these two cases, we must take the continuity of the coordinate transformation parameters (the shifts) into account.
-        Writing each γ<sub>i</sub>(z) as a kernel interpolant and penalizing its RKHS norm (which is similar to its regularity or curvature) leads to the smooth solution in which each mode follows one wave (<em>RKHS</em>).
-        Step through the snapshots: both reconstruct every one of them exactly. Only the trajectories differ, and only the smooth one makes sense in between.
+        The above visualization shows two waves traveling towards each other. There are two possible reconstructions that both perfectly reconstruct the snapshot data: toggle "bad reconstruction" and "good reconstruction" and step through the time steps to see it.
+        In one reconstruction, the modes are "swapping places" and jumping all over the place. In the other, the modes are moving slowly, smoothly and continuously. To discriminate between these two cases, we must take the continuity of the coordinate transformation parameters (the shifts) into account.
+        Writing each γ<sub>i</sub>(z) as a kernel interpolant and penalizing its RKHS norm (which is similar to its regularity or curvature) leads to the smooth solution in which each mode follows one wave (<em>good reconstruction</em>).
         (Matérn-5/2 kernel, lengthscale 0.6, 11 snapshots.)
       </figcaption>
     </figure>
@@ -1424,9 +1423,9 @@
 /* ---------- Several modes + RKHS regularization ----------
    Data: two identical bumps, centres cL(z) = 0.2 + 0.6z and cR(z) = 0.8 - 0.6z, crossing at z = 0.5.
    Two decompositions, both exact at the snapshots:
-     A "RKHS":    mode 1 follows the left wave, mode 2 the right one; gamma_i(z) is a kernel interpolant
+     A "good reconstruction": mode 1 follows the left wave, mode 2 the right one; gamma_i(z) is a kernel interpolant
                   (constant mean + Matérn-5/2) through the snapshots.
-     B "no RKHS": no length scale, so nothing links neighbouring snapshots: the modes swap waves at every
+     B "bad reconstruction": no length scale, so nothing links neighbouring snapshots: the modes swap waves at every
                   other snapshot, and gamma_i(z) just connects the dots (zigzag).
    The RKHS penalty sum_i (y_i - m_i)^T K^{-1} (y_i - m_i) is evaluated for both with the same kernel. */
 (function () {
@@ -1475,8 +1474,8 @@
   const errOut = document.getElementById("rkhsErr"), penA = document.getElementById("rkhsPenA"), penB = document.getElementById("rkhsPenB");
   const radios = [...document.querySelectorAll('input[name="rkhsDec"]')];
   const dec = () => radios.find(r => r.checked).value;
-  penA.textContent = `RKHS = ${PEN.A.toFixed(2)}`;
-  penB.textContent = `no RKHS = ${PEN.B.toFixed(0)}`;
+  penA.textContent = `good = ${PEN.A.toFixed(2)}`;
+  penB.textContent = `bad = ${PEN.B.toFixed(0)}`;
 
   const COBALT = getComputedStyle(document.documentElement).getPropertyValue("--cobalt").trim() || "#1D4FD8";
   const COL = ["#A80000", COBALT], SERIF = '"STIX Two Text", Georgia, serif';
