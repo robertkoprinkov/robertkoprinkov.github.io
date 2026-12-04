@@ -667,11 +667,9 @@
         <span id="rkhsPenA"></span><span id="rkhsPenB"></span>
       </div>
       <figcaption>
-        Two waves travel in opposite directions, and two shifted modes reproduce every snapshot (dots) exactly.
-        But which mode follows which wave? Without a length scale, nothing ties neighbouring snapshots together,
-        so the modes can swap roles from one snapshot to the next. The result is the zigzag (<em>no RKHS</em>), which fits the snapshots just as well.
-        Writing each γ<sub>i</sub>(z) as a kernel interpolant and penalizing its RKHS norm, which measures how much the trajectory bends,
-        picks the smooth solution in which each mode follows one wave (<em>RKHS</em>).
+        The above visualization shows two waves traveling towards eachother. However, there are two possible reconstructions that both perfectly reconstruct the snapshot data: toggle "bad reconstruction" and "good reconstruction" to see it.
+        In one reconstruction, the modes are "swapping places" and jumping all over the place. To discriminate between these two cases, we must take the continuity of the coordinate transformation parameters (the shifts) into account.
+        Writing each γ<sub>i</sub>(z) as a kernel interpolant and penalizing its RKHS norm (which is similar to its regularity or curvature) leads to the smooth solution in which each mode follows one wave (<em>RKHS</em>).
         Step through the snapshots: both reconstruct every one of them exactly. Only the trajectories differ, and only the smooth one makes sense in between.
         (Matérn-5/2 kernel, lengthscale 0.6, 11 snapshots.)
       </figcaption>
