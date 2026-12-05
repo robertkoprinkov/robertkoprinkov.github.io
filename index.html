@@ -233,6 +233,16 @@
   .viz-legend #spodVals { color: var(--ink); }
   .viz:not(.pod-on) .pod-only { display: none; }
   #rkhsViz .viz-canvas-2 { margin-top: 0.6rem; height: 200px; }
+  #podViz .viz-text { margin-bottom: 1rem; }
+  .solver-diagram { display: block; width: 100%; max-width: 420px; height: auto; margin: 0.2rem auto 1.1rem; color: var(--ink); }
+  .solver-diagram .sd-box { fill: var(--cobalt-soft); stroke: var(--cobalt); stroke-width: 2; }
+  .solver-diagram .sd-box-label { font-family: var(--mono); font-size: 15px; font-weight: 600; letter-spacing: 0.06em; fill: var(--cobalt); }
+  .solver-diagram .sd-label { font-family: var(--serif); font-style: italic; font-size: 19px; fill: var(--ink); }
+  #podViz .viz-canvas-heat { height: 170px; }
+  .sw-podrec { border-color: var(--cobalt); }
+  .sw-spodrec { border-color: #E8590C; border-top-style: dashed; }
+  #podViz .viz-canvas-2 { margin-top: 0.6rem; height: 180px; }
+  #podViz .viz-text sup { font-size: 0.72em; }
   /* Text section between figures */
   .viz-section { margin: 2.4rem 0 0.4rem; }
   .viz-section-title { font-size: 1.12rem; font-weight: 600; line-height: 1.35; margin-bottom: 0.7rem; }
@@ -530,6 +540,50 @@
       <div class="pub-meta">R. Koprinkov, S. Dubreuil, F. Bachoc, N. Bartoli · <span class="pub-venue"><a href="https://arxiv.org/abs/2611.24857" target="_blank" rel="noopener">arXiv:2611.24857</a></span>, 2026 <span class="pub-tag">Preprint</span></div>
     </div>
 
+    <!-- Interactive figure: motivation. POD of a moving vs an in-place feature (not picked up by the console) -->
+    <figure class="viz" id="podViz">
+      <div class="viz-title">The problem: POD and moving features</div>
+      <div class="viz-text">
+        A parametric solver gives one snapshot U(z) for every parameter value z: a vector with one entry per mesh point.
+      </div>
+      <!-- Diagram: z -> [solver] -> U(z) -->
+      <svg class="solver-diagram" viewBox="0 0 420 86" role="img" aria-label="Diagram: a parameter z goes into a box labeled solver, which outputs the snapshot U(z)">
+        <defs>
+          <marker id="solverArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <line x1="40" y1="43" x2="146" y2="43" stroke="currentColor" stroke-width="2.2" marker-end="url(#solverArrow)"/>
+        <text x="92" y="32" text-anchor="middle" class="sd-label">z</text>
+        <rect x="150" y="14" width="120" height="58" rx="6" class="sd-box"/>
+        <text x="210" y="49" text-anchor="middle" class="sd-box-label">solver</text>
+        <line x1="274" y1="43" x2="380" y2="43" stroke="currentColor" stroke-width="2.2" marker-end="url(#solverArrow)"/>
+        <text x="326" y="32" text-anchor="middle" class="sd-label">U(z)</text>
+      </svg>
+    To build a cheap surrogate model, we first compress all snapshots into a few modes with POD (PCA):
+        U(z) ≈ Σ<sub>i=1</sub><sup><i>m</i></sup> α<sub>i</sub>(z) φ<sub>i</sub>.
+        This works well when features change in <em>amplitude</em>, but not when they <em>move</em>, as in aerodynamics with shock waves, as the below visualization shows. An alternative, called the Shifted POD, which I introduce below, reconstructs the data <i>perfectly</i>.
+      <div class="viz-canvas viz-canvas-heat"><canvas id="podHeat" aria-label="Five snapshots side by side, each with its POD reconstruction using the chosen number of modes"></canvas></div>
+      <div class="viz-canvas viz-canvas-2"><canvas id="podSv" aria-label="Singular values of the snapshot matrix for a moving and an in-place feature"></canvas></div>
+      <div class="viz-controls">
+        <label><input type="radio" name="podData" value="move" checked> moving bump</label>
+        <label><input type="radio" name="podData" value="fixed"> bump in place, changing height</label>
+        <label>POD modes <input type="range" id="podK" min="1" max="20" value="3"> <b id="podKOut"></b></label>
+      </div>
+      <div class="viz-legend">
+        <span><i class="sw sw-data"></i>snapshot</span>
+        <span><i class="sw sw-podrec"></i>POD reconstruction <em id="podErr"></em></span>
+        <span><i class="sw sw-spodrec"></i>shifted POD reconstruction <em>(1 mode)<span id="podErrS"></span></em></span>
+        <span id="podNeed"></span>
+      </div>
+      <figcaption>
+        Five of the 61 snapshots, each with its POD reconstruction and its shifted POD reconstruction with a single mode.
+        A bump that stays in place is described exactly by a single mode.
+        A bump that moves needs many: its singular values (below) decay slowly.
+        With too few modes, the reconstruction smears the bump out, puts it in the wrong place and adds spurious ripples.
+      </figcaption>
+    </figure>
+
     <!-- Interactive figure: one shifted + rescaled mode, optional POD comparison (not picked up by the console) -->
     <figure class="viz" id="spodViz">
       <div class="viz-title">Shifted POD <a class="cite" href="#ref-2" data-ref="ref-2">[2]</a>: modes that move and rescale</div>
@@ -547,7 +601,7 @@
         <span class="pod-only"><i class="sw sw-pod"></i>POD <em id="spodErrPod"></em></span>
       </div>
       <figcaption>
-        Shifted POD (despite being called "Shifted POD", it is not limited to modeling shifts: it can model any coordinate transformation) writes each snapshot as a sum of modes that can <em>move</em> and <em>rescale</em>:
+        Shifted POD writes each snapshot as a sum of modes that can <em>move</em> and <em>rescale</em>:
         U(z) ≈ Σ<sub>i</sub> α<sub>i</sub>(z) C<sub>γ<sub>i</sub>(z)</sub>(φ<sub>i</sub>).
         Here a single mode φ<sub>0</sub>, shifted by γ<sub>0</sub>(z) and scaled by α<sub>0</sub>(z), describes the data exactly.
         Turn on the POD comparison to see how many modes that stay fixed in space standard POD needs for the same data.
@@ -558,7 +612,7 @@
     <div class="viz-section" id="spodFit">
       <div class="viz-section-title">Calculating the shifted POD: determining the coordinate transformation from data</div>
       <div class="viz-text">
-        In practice the modes φ<sub>i</sub>, shifts γ<sub>i</sub> and amplitudes α<sub>i</sub> aren't known.
+        The low-dimensional representation (modes φ<sub>i</sub>, shifts γ<sub>i</sub> and amplitudes α<sub>i</sub>) must be determined from the data.
         All we have are <i>n</i> snapshots U<sub>1</sub>, …, U<sub><i>n</i></sub> from the solver, at parameters z<sub>1</sub>, …, z<sub><i>n</i></sub>.
         POD picks <i>m</i> modes φ<sub>i</sub>, which are fixed in space, together with their coefficients α<sub>i</sub>(z<sub>j</sub>) by minimizing the reconstruction error of the snapshots <a class="cite" href="#ref-1" data-ref="ref-1">[1]</a>:
       </div>
@@ -659,8 +713,8 @@
       </div>
       <div class="viz-controls">
         <label>snapshot <input type="range" id="rkhsZ" min="0" max="10" step="1" value="1"> <b id="rkhsZOut"></b></label>
-        <label><input type="radio" name="rkhsDec" value="A" checked> good reconstruction</label>
-        <label><input type="radio" name="rkhsDec" value="B"> bad reconstruction</label>
+        <label><input type="radio" name="rkhsDec" value="A"> good reconstruction</label>
+        <label><input type="radio" name="rkhsDec" value="B" checked> bad reconstruction</label>
       </div>
       <div class="viz-legend rkhs-pen">
         RKHS penalty ‖γ₁‖² + ‖γ₂‖²:
@@ -1698,6 +1752,157 @@ document.addEventListener("click", (e) => {
   li.classList.add("flash");
   setTimeout(() => li.classList.remove("flash"), 1400);
 });
+</script>
+
+
+<script>
+/* ---------- Motivation: POD of a moving vs an in-place bump ----------
+   Snapshot matrix X (NS snapshots x N mesh points). POD via the method of snapshots
+   (Jacobi eigendecomposition of X X^T); rank-k reconstruction = projection onto the first k modes.
+   Relative Frobenius error of rank k = sqrt(sum_{i>k} sigma_i^2 / sum_i sigma_i^2). */
+(function () {
+  "use strict";
+  const cHeat = document.getElementById("podHeat"), cSv = document.getElementById("podSv");
+  if (!cHeat) return;
+  const N = 140, NS = 61, H = 0.07;
+  const xs = Array.from({ length: N }, (_, i) => i / (N - 1));
+  const zs = Array.from({ length: NS }, (_, j) => j / (NS - 1));
+  const bump = (x, c) => Math.max(0, 1 - ((x - c) / H) ** 2);
+  // gamma(z) = shift and alpha(z) = amplitude of the one shifted-POD mode for each data set
+  const SHIFT = { move: z => 0.76 * z, fixed: () => 0 };
+  const AMP = { move: () => 1, fixed: z => (0.25 + 0.75 * z) / 0.25 };
+  const DATA = {
+    move:  zs.map(z => xs.map(x => bump(x, 0.12 + 0.76 * z))),
+    fixed: zs.map(z => xs.map(x => (0.25 + 0.75 * z) * bump(x, 0.5))),
+  };
+  const dot = (a, b) => { let t = 0; for (let i = 0; i < a.length; i++) t += a[i] * b[i]; return t; };
+
+  function pod(X) {
+    const n = X.length, A = X.map(a => X.map(b => dot(a, b)));
+    const V = A.map((_, i) => A.map((_, j) => (i === j ? 1 : 0)));
+    for (let sweep = 0; sweep < 80; sweep++) {
+      let off = 0;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += A[p][q] ** 2;
+      if (off < 1e-22) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (Math.abs(A[p][q]) < 1e-15) continue;
+        const th = (A[q][q] - A[p][p]) / (2 * A[p][q]);
+        const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+        const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (let k = 0; k < n; k++) { const a = A[k][p], b = A[k][q]; A[k][p] = c * a - s * b; A[k][q] = s * a + c * b; }
+        for (let k = 0; k < n; k++) { const a = A[p][k], b = A[q][k]; A[p][k] = c * a - s * b; A[q][k] = s * a + c * b; }
+        for (let k = 0; k < n; k++) { const a = V[k][p], b = V[k][q]; V[k][p] = c * a - s * b; V[k][q] = s * a + c * b; }
+      }
+    }
+    const order = A.map((_, i) => i).sort((i, j) => A[j][j] - A[i][i]);
+    const lam = order.map(i => Math.max(0, A[i][i]));
+    const modes = order.slice(0, 20).map((col, m) => {
+      if (lam[m] < 1e-12 * lam[0]) return null;
+      const phi = new Array(N).fill(0);
+      for (let j = 0; j < n; j++) for (let i = 0; i < N; i++) phi[i] += V[j][col] * X[j][i];
+      const nrm = Math.sqrt(dot(phi, phi));
+      return phi.map(v => v / nrm);
+    });
+    const total = lam.reduce((a, b) => a + b, 0);
+    const err = k => Math.sqrt(Math.max(0, lam.slice(k).reduce((a, b) => a + b, 0)) / total);
+    let need = 1; while (need < n && err(need) > 0.01) need++;
+    return { sv: lam.map(Math.sqrt), modes, err, need, X };
+  }
+  const P = { move: pod(DATA.move), fixed: pod(DATA.fixed) };
+  const recon = (Pd, k) => Pd.X.map(u => {
+    const r = new Array(N).fill(0);
+    for (let m = 0; m < k; m++) { const phi = Pd.modes[m]; if (!phi) break; const a = dot(phi, u); for (let i = 0; i < N; i++) r[i] += a * phi[i]; }
+    return r;
+  });
+
+  const kSl = document.getElementById("podK"), kOut = document.getElementById("podKOut");
+  const errOut = document.getElementById("podErr"), needOut = document.getElementById("podNeed"), errS = document.getElementById("podErrS");
+  const radios = [...document.querySelectorAll('input[name="podData"]')];
+  const which = () => radios.find(r => r.checked).value;
+  const COBALT = getComputedStyle(document.documentElement).getPropertyValue("--cobalt").trim() || "#1D4FD8";
+
+  function setup(cv) {
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (!w || !h) return null;
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+  const SHOW = [0, 0.25, 0.5, 0.75, 1].map(z => Math.round(z * (NS - 1)));   // snapshots shown
+
+  function draw() {
+    const d = which(), Pd = P[d], k = +kSl.value;
+    kOut.textContent = k;
+    errOut.textContent = `(${k} mode${k > 1 ? "s" : ""}): error ${(100 * Pd.err(k)).toFixed(Pd.err(k) < 0.001 ? 2 : 1)}%`;
+    // shifted POD: the first snapshot, shifted (discrete shift with linear interpolation) and rescaled
+    const ref = DATA[d][0];
+    const spod = zs.map(z => {
+      const g = SHIFT[d](z) * (N - 1), a = AMP[d](z);
+      return xs.map((_, i) => { const y = i - g, i0 = Math.floor(y), f = y - i0; return a * ((1 - f) * (ref[i0] ?? 0) + f * (ref[i0 + 1] ?? 0)); });
+    });
+    let es = 0, en = 0;
+    spod.forEach((r, j) => r.forEach((v, i) => { es += (v - DATA[d][j][i]) ** 2; en += DATA[d][j][i] ** 2; }));
+    errS.textContent = `: error ${(100 * Math.sqrt(es / en)).toFixed(1)}%`;
+    needOut.textContent = `· modes needed for 1% error: moving ${P.move.need} (of ${NS} snapshots), in place ${P.fixed.need}`;
+
+    // --- small multiples: a few snapshots, each with its POD reconstruction ---
+    const Hm = setup(cHeat);
+    if (Hm) {
+      const { ctx, w, h } = Hm, gap = 12, left = 10, top = 24, bottom = h - 14;
+      const pw = (w - 2 * left - gap * (SHOW.length - 1)) / SHOW.length;
+      const R = recon(Pd, k);
+      SHOW.forEach((j, p) => {
+        const x0 = left + p * (pw + gap);
+        const PX = x => x0 + x * pw, PY = v => bottom - (v + 0.35) / 1.5 * (bottom - top);
+        ctx.strokeStyle = "#E3E2DC"; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, top - 4.5, pw - 1, bottom - top + 9);
+        ctx.strokeStyle = "#B9B8B1"; ctx.beginPath(); ctx.moveTo(x0 + 4, PY(0)); ctx.lineTo(x0 + pw - 4, PY(0)); ctx.stroke();
+        const line = (arr, color, width) => {
+          ctx.save(); ctx.beginPath(); ctx.rect(x0 + 1, top - 4, pw - 2, bottom - top + 8); ctx.clip();
+          ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = "round";
+          ctx.beginPath(); arr.forEach((v, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, PX(xs[i]), PY(v))); ctx.stroke();
+          ctx.restore();
+        };
+        line(Pd.X[j], "#C9CDD2", 5);
+        line(R[j], COBALT, 2);
+        ctx.setLineDash([5, 4]); line(spod[j], "#E8590C", 2); ctx.setLineDash([]);
+        ctx.fillStyle = "#4A5158"; ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace"; ctx.textAlign = "left";
+        ctx.fillText(`z = ${zs[j].toFixed(2)}`, x0 + 2, top - 10);
+      });
+    }
+
+    const S = setup(cSv);
+    if (S) {
+      const { ctx, w, h } = S, left = 52, right = w - 16, top = 14, bottom = h - 26, KMAX = 30, LOGMIN = -6;
+      const PK = i => left + (i - 1) / (KMAX - 1) * (right - left);
+      const PV = v => top + (Math.max(LOGMIN, Math.log10(v)) / LOGMIN) * (bottom - top);
+      ctx.strokeStyle = "#1B1F24"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, bottom); ctx.lineTo(right, bottom); ctx.stroke();
+      ctx.fillStyle = "#4A5158"; ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace"; ctx.textAlign = "right";
+      [0, -2, -4, -6].forEach(e => { ctx.fillText(e === 0 ? "1" : `1e${e}`, left - 5, PV(10 ** e) + 4); });
+      ctx.textAlign = "center"; ctx.fillText("mode number i", (left + right) / 2, h - 6);
+      [1, 10, 20, 30].forEach(i => ctx.fillText(String(i), PK(i), bottom + 13));
+      ctx.save(); ctx.translate(12, (top + bottom) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("σᵢ / σ₁", 0, 0); ctx.restore();
+      // shade the modes that are kept
+      ctx.fillStyle = "rgba(29,79,216,0.07)"; ctx.fillRect(left + 1, top, PK(k + 0.5) - left - 1, bottom - top);
+      const series = (Pd, color, width, alpha) => {
+        ctx.globalAlpha = alpha; ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = width;
+        ctx.beginPath();
+        for (let i = 1; i <= KMAX; i++) (i > 1 ? ctx.lineTo : ctx.moveTo).call(ctx, PK(i), PV(Pd.sv[i - 1] / Pd.sv[0] || 1e-99));
+        ctx.stroke();
+        for (let i = 1; i <= KMAX; i++) { ctx.beginPath(); ctx.arc(PK(i), PV(Pd.sv[i - 1] / Pd.sv[0] || 1e-99), 2.6, 0, 2 * Math.PI); ctx.fill(); }
+        ctx.globalAlpha = 1;
+      };
+      series(P[d === "move" ? "fixed" : "move"], "#9AA0A6", 1.5, 0.6);
+      series(Pd, COBALT, 2.5, 1);
+      ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace"; ctx.textAlign = "left";
+      ctx.fillStyle = d === "move" ? COBALT : "#7A8088"; ctx.fillText("moving: slow decay", PK(12), PV(P.move.sv[11] / P.move.sv[0]) - 10);
+      ctx.fillStyle = d === "fixed" ? COBALT : "#7A8088"; ctx.fillText("in place: 1 mode is exact", PK(2.3), bottom - 8);
+    }
+  }
+  kSl.addEventListener("input", draw);
+  radios.forEach(r => r.addEventListener("change", draw));
+  const ro = new ResizeObserver(draw); ro.observe(cHeat); ro.observe(cSv);
+})();
 </script>
 
 </body>
