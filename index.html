@@ -560,9 +560,11 @@
         <line x1="274" y1="43" x2="380" y2="43" stroke="currentColor" stroke-width="2.2" marker-end="url(#solverArrow)"/>
         <text x="326" y="32" text-anchor="middle" class="sd-label">U(z)</text>
       </svg>
-    To build a cheap surrogate model, we first compress all snapshots into a few modes with POD (PCA):
+      <div class="viz-text">
+        To build a cheap surrogate model, we first compress all snapshots into a few modes with POD (PCA):
         U(z) ≈ Σ<sub>i=1</sub><sup><i>m</i></sup> α<sub>i</sub>(z) φ<sub>i</sub>.
         This works well when features change in <em>amplitude</em>, but not when they <em>move</em>, as in aerodynamics with shock waves, as the below visualization shows. An alternative, called the Shifted POD, which I introduce below, reconstructs the data <i>perfectly</i>.
+      </div>
       <div class="viz-canvas viz-canvas-heat"><canvas id="podHeat" aria-label="Five snapshots side by side, each with its POD reconstruction using the chosen number of modes"></canvas></div>
       <div class="viz-canvas viz-canvas-2"><canvas id="podSv" aria-label="Singular values of the snapshot matrix for a moving and an in-place feature"></canvas></div>
       <div class="viz-controls">
